@@ -26,6 +26,7 @@ function planLogRows(sessionRows, existingKeys, date, roles) {
   var seen = {};
   sessionRows.forEach(function (r) {
     if (!cleanName(r[SESSION_COLS.EXERCISE - 1])) return; // blank row
+    if (isCardioRow(r)) return;   // cardio is not logged (Cardio.gs)
     if (!isExerciseCompleted(r)) { out.skipped++; return; }
     var row = r.slice();
     if (parseNumber(row[SESSION_COLS.ACTUAL_WEIGHT - 1]) === null) {
@@ -50,8 +51,12 @@ function weekGaps(sessionRows) {
   sessionRows.forEach(function (r) {
     var name = cleanName(r[SESSION_COLS.EXERCISE - 1]);
     if (!name) return;
-    out.total++;
     var label = (cleanName(r[SESSION_COLS.DAY - 1]) + ' ' + name).trim();
+    if (isCardioRow(r)) {   // not logged and not counted: only a started session that still lacks its Tendon rating stops Complete Week
+      if (rowStarted(r) && !rowIsDone(r)) out.unfinished.push(label + ' (' + missingRatings(r).join(', ') + ')');
+      return;
+    }
+    out.total++;
     if (!rowStarted(r)) { out.notDone.push(label); return; }
     if (!rowIsDone(r)) { out.unfinished.push(label + ' (' + missingRatings(r).join(', ') + ')'); return; }
     var done = SESSION_REP_COLS.filter(function (c) { return parseNumber(r[c - 1]) !== null; }).length;

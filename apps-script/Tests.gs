@@ -166,8 +166,8 @@ function runPureTests() {
     return rowOf(keys).every(function (r) { return r > s.row && r <= s.last; });
   };
   var allRows = Object.keys(SETTINGS_ROWS).map(function (k) { return SETTINGS_ROWS[k]; });
-  check('settings: 3 sections titled Actions / Program setup / Preferences',
-    SETTINGS_SECTIONS.map(function (s) { return s.title; }), ['ACTIONS', 'PROGRAM SETUP', 'PREFERENCES']);
+  check('settings: 4 sections titled Actions / Program setup / Preferences / Cardio',
+    SETTINGS_SECTIONS.map(function (s) { return s.title; }), ['ACTIONS', 'PROGRAM SETUP', 'PREFERENCES', 'CARDIO']);
   check('settings: every row unique and not a title row',
     [allRows.length, allRows.filter(function (r, i) { return allRows.indexOf(r) !== i; }).length,
       allRows.filter(function (r) { return SETTINGS_SECTIONS.some(function (s) { return s.row === r; }); }).length], [Object.keys(SETTINGS_ROWS).length, 0, 0]);
@@ -187,7 +187,7 @@ function runPureTests() {
       SETTINGS_ROWS.TERTIARY_WEIGHT - SETTINGS_ROWS.SECONDARY_WEIGHT], [1, 1, 1]);
   check('settings: migration only moves keys the new layout has',
     Object.keys(LEGACY_SETTINGS_ROWS).concat(Object.keys(PASS8_SETTINGS_ROWS)).filter(function (k) { return SETTINGS_ROWS[k] === undefined; }), []);
-  return results.concat(runFeedbackTests(), runDeloadTests(), runArchiveTests(), runMuscleSummaryTests(), runExerciseLibraryTests(), runResetTests(), runLogLayoutTests(), runWeekFlowTests(), runSessionLayoutTests(), runTestBackupTests());
+  return results.concat(runFeedbackTests(), runDeloadTests(), runArchiveTests(), runMuscleSummaryTests(), runExerciseLibraryTests(), runCardioTests(), runResetTests(), runLogLayoutTests(), runWeekFlowTests(), runSessionLayoutTests(), runTestBackupTests());
 }
 
 function runAllTests() {

@@ -16,6 +16,27 @@ var TABS = {
 };
 
 var PROGRAM_HEADERS = ['Day', 'Exercise', 'Sets', 'Start Weight', 'Rep Min', 'Rep Max'];
+
+// Cardio (Cardio.gs): an optional block on the Program tab, columns H:N (G stays blank), one row per cardio session.
+// Whole minutes and whole RPE. Goal Min / Goal RPE are where progression stops; blank = hold. PROGRAM_HEADERS stays six
+// columns wide, so everything that reads Program A:F is untouched.
+var CARDIO_PROGRAM_COL = 8;
+var CARDIO_PROGRAM_HEADERS = ['Day', 'Activity', 'Min', 'RPE', 'Goal Min', 'Goal RPE', 'Description'];
+var CARDIO = {
+  muscle: 'Cardio',   // goes in a Sessions row's Muscle Group cell: that is what marks the row as cardio
+  activities: ['Stairclimber', 'Incline walk', 'Walk', 'Hike', 'Bike', 'Row', 'Run'],
+  minFormat: '0" min"',      // Sessions cells that hold minutes (Rec Weight, Actual Weight)
+  rpeFormat: '"RPE "0',      // Sessions cells that hold RPE (Target RIR, Actual RIR)
+  maxMinutes: 600,
+  maxRpe: 10
+};
+// Settings > CARDIO (one row each, see SETTINGS_ROWS): default and allowed range. A blank or out-of-range cell uses the default.
+var CARDIO_SETTINGS = {
+  CARDIO_EVERY_WEEKS: { def: 2, min: 1, max: 8, key: 'everyWeeks' },
+  CARDIO_STEP_MIN: { def: 2, min: 0, max: 30, key: 'stepMin' },
+  CARDIO_STEP_RPE: { def: 1, min: 0, max: 3, key: 'stepRpe' },
+  CARDIO_DELOAD_PCT: { def: 70, min: 30, max: 100, key: 'deloadPct' }
+};
 // Muscle Group = primary muscle. Secondary/Tertiary are optional comma lists (counted when Settings says so).
 var MAP_HEADERS = ['Exercise', 'Muscle Group', 'Secondary Muscles', 'Tertiary Muscles'];
 // Exercise Map rows 2..MAP_LAST_ROW are the lookup range (Program dropdown, duplicate guard). Add exercises below the last one.
@@ -90,20 +111,25 @@ var SETTINGS_ROWS = {
   // Program setup: set once per mesocycle
   MESO_NAME: 7, MESO_WEEKS: 8, RIR_LADDER: 9, REP_MIN: 10, REP_MAX: 11,
   // Preferences: persistent options
-  DELOAD_AT_END: 14, INCL_SECONDARY: 15, INCL_TERTIARY: 16, SECONDARY_WEIGHT: 17, TERTIARY_WEIGHT: 18
+  DELOAD_AT_END: 14, INCL_SECONDARY: 15, INCL_TERTIARY: 16, SECONDARY_WEIGHT: 17, TERTIARY_WEIGHT: 18,
+  // Cardio: how fast cardio builds (CARDIO_SETTINGS has the defaults)
+  CARDIO_EVERY_WEEKS: 21, CARDIO_STEP_MIN: 22, CARDIO_STEP_RPE: 23, CARDIO_DELOAD_PCT: 24
 };
 // Section title rows (first row) and the last row of each table.
 var SETTINGS_SECTIONS = [
   { row: 1, last: 4, title: 'ACTIONS', hint: 'Pick an action to run it' },
   { row: 6, last: 11, title: 'PROGRAM SETUP', hint: 'Set once per mesocycle' },
-  { row: 13, last: 18, title: 'PREFERENCES', hint: 'Change any time' }
+  { row: 13, last: 18, title: 'PREFERENCES', hint: 'Change any time' },
+  { row: 20, last: 24, title: 'CARDIO', hint: 'How fast cardio builds' }
 ];
 var SETTINGS_LABELS = {
   WEEK: 'Current week', STATUS: 'Status', ACTION: 'Action',
   MESO_NAME: 'Mesocycle name', MESO_WEEKS: 'Mesocycle length (working weeks)', RIR_LADDER: 'Target RIR by week',
   REP_MIN: 'Default rep min', REP_MAX: 'Default rep max',
   DELOAD_AT_END: 'Deload after last week', INCL_SECONDARY: 'Count secondary muscles',
-  INCL_TERTIARY: 'Count tertiary muscles', SECONDARY_WEIGHT: 'Secondary credit per set', TERTIARY_WEIGHT: 'Tertiary credit per set'
+  INCL_TERTIARY: 'Count tertiary muscles', SECONDARY_WEIGHT: 'Secondary credit per set', TERTIARY_WEIGHT: 'Tertiary credit per set',
+  CARDIO_EVERY_WEEKS: 'Cardio: weeks per step', CARDIO_STEP_MIN: 'Cardio: minutes per step',
+  CARDIO_STEP_RPE: 'Cardio: RPE per step', CARDIO_DELOAD_PCT: 'Cardio: deload minutes %'
 };
 // Entries of the Settings > Action dropdown. The cell goes back to NONE as soon as an action starts.
 var SETTINGS_ACTIONS = {

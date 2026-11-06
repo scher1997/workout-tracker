@@ -132,7 +132,8 @@ function planNextWeek(programRows, logRows, lookup, settings) {
   summary.deloadAdvice = { stalled: summary.stalled.length, logged: logged,
     recommended: deloadRecommendation(summary.stalled.length, logged) };
   var next = { week: settings.week + 1, rirLadder: settings.rirLadder, repMin: settings.repMin, repMax: settings.repMax,
-    rirWeek: workingWeekNumber(logRows, settings.week + 1) };   // a mid-meso deload week uses no ladder step
+    rirWeek: workingWeekNumber(logRows, settings.week + 1),   // a mid-meso deload week uses no ladder step
+    cardioRows: settings.cardioRows, cardio: settings.cardio };
   var plan = planSessionRows(programRows, lookup, next, overrides);
   plan.week = next.week;
   plan.summary = summary;
@@ -178,6 +179,7 @@ function recalcRepsForWeightEdit(range, oldValue) {
     var week = parseNumber(row[SESSION_COLS.WEEK - 1]);
     var weight = parseNumber(row[col - 1]);
     if (week === null || weight === null || !cleanName(row[SESSION_COLS.EXERCISE - 1])) return;
+    if (isCardioRow(row)) return;   // Rec Weight holds minutes on a cardio row: no rep volume to match
     if (range.getNumRows() === 1 && range.getNumColumns() === 1 && parseNumber(oldValue) === weight) return;
     if (!logRows) logRows = readLogRows(ss.getSheetByName(TABS.LOG));
     if (!byWeek[week]) byWeek[week] = latestEntries(logRows, week - 1);
@@ -218,6 +220,7 @@ function completeWeek(opts) {
 
   var timer = stageTimer('completeWeek');
   var settings = readSettings(ss);
+  settings.cardioRows = readCardioRows(ss);
   var onDeload = sessionIsDeload(session);
   // Mesocycle length counts working weeks: a mid-meso deload week does not use one.
   // Completing the last working week appends a deload week (Settings toggle); that deload week ends the meso.

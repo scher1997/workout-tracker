@@ -52,6 +52,7 @@ function captureTestBackup(ss) {
   return {
     at: Date.now(),
     program: rows(TABS.PROGRAM, PROGRAM_HEADERS.length),
+    cardio: readCardioRowsNonEmpty(ss),   // Program H:N (older backups have no such key: restore treats that as empty)
     session: rows(TABS.SESSION, SESSION_HEADERS.length),
     log: rows(TABS.LOG, LOG_HEADERS.length),
     archive: rows(TABS.ARCHIVE, ARCHIVE_HEADERS.length),
@@ -72,8 +73,10 @@ function restoreTestBackup(ss, backup) {
   put(TABS.MAP, MAP_HEADERS.length, backup.map);
   put(TABS.ARCHIVE, ARCHIVE_HEADERS.length, backup.archive);
   put(TABS.PROGRAM, PROGRAM_HEADERS.length, backup.program);
+  if (ss.getSheetByName(TABS.PROGRAM)) writeCardioProgram(ss.getSheetByName(TABS.PROGRAM), backup.cardio || []);
   put(TABS.LOG, LOG_HEADERS.length, backup.log);
   put(TABS.SESSION, SESSION_HEADERS.length, backup.session);
+  formatCardioCells(ss.getSheetByName(TABS.SESSION), backup.session, true);   // units back on the user's cardio rows, off everywhere else
   paintSessionDays(ss.getSheetByName(TABS.SESSION), backup.session);   // test day tints must not outlive their rows
 }
 

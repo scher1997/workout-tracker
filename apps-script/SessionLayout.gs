@@ -31,9 +31,14 @@ function differsFromDefault(value, defaultValue) {
   return cleanName(value) !== '';   // text where a number belongs counts as typed
 }
 
+/** The ratings a row needs to count as done: Pump, Tendon and Connection for a lift, Tendon alone for cardio. */
+function requiredRatingCols(row) {
+  return isCardioRow(row) ? [SESSION_COLS.TENDON] : SESSION_RATING_COLS;
+}
+
 /** Rating dropdown headers (Pump, Tendon, Connection) that are still blank in this row, lower case. */
 function missingRatings(row) {
-  return SESSION_RATING_COLS.filter(function (c) { return cleanName(row[c - 1]) === ''; })
+  return requiredRatingCols(row).filter(function (c) { return cleanName(row[c - 1]) === ''; })
     .map(function (c) { return SESSION_HEADERS[c - 1].toLowerCase(); });
 }
 
@@ -55,8 +60,11 @@ function rowStarted(row) {
   var changed = repsChanged
     || differsFromDefault(row[SESSION_COLS.ACTUAL_RIR - 1], row[SESSION_COLS.RIR - 1])
     || differsFromDefault(row[SESSION_COLS.ACTUAL_WEIGHT - 1], row[SESSION_COLS.REC_WEIGHT - 1]);
-  var written = SESSION_RATING_COLS.concat([SESSION_COLS.NOTES]).some(function (c) { return cleanName(row[c - 1]) !== ''; });
-  return changed || written;
+  var rated = SESSION_RATING_COLS.some(function (c) { return cleanName(row[c - 1]) !== ''; });
+  // A cardio row's Notes come prefilled with its Description (kept in the hidden Rep Range): only a different note counts.
+  var notes = cleanName(row[SESSION_COLS.NOTES - 1]);
+  var noted = notes !== '' && !(isCardioRow(row) && notes === cleanName(row[SESSION_COLS.REP_RANGE - 1]));
+  return changed || rated || noted;
 }
 
 /** Started but not done: this is what stops Complete Week until the missing ratings are filled in. */

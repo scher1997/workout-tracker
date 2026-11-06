@@ -47,7 +47,8 @@ function rowRepRange(r, settings, ov) {
 
 /**
  * programRows: [[day, exercise, sets, startWeight, repMin, repMax], ...]
- * settings:    {week, rirLadder, repMin, repMax, rirWeek?}  (rirWeek: the ladder position, default week; see workingWeekNumber)
+ * settings:    {week, rirLadder, repMin, repMax, rirWeek?, cardioRows?}  (rirWeek: the ladder position, default week; see workingWeekNumber;
+ *              cardioRows: Program H:N rows, merged into the result by Cardio.gs)
  * overrides:   optional {overrideKey: {weight, sets, repMin, repMax, repTarget, rir, flags}}
  * Returns {rows, unknown, duplicates, warnings, rir (the ladder Target RIR used)}.
  */
@@ -103,6 +104,15 @@ function planSessionRows(programRows, lookup, settings, overrides) {
     row[SESSION_COLS.FLAGS - 1] = ov.flags || '';
     out.rows.push(row);
   });
+  // Optional cardio (Cardio.gs): settings.cardioRows are the Program H:N rows; they join their day block, or form their own day.
+  out.cardioCount = 0;
+  if (settings.cardioRows && settings.cardioRows.length) {
+    var cardio = planCardioRows(settings.cardioRows, settings);
+    out.rows = mergeCardioRows(out.rows, cardio.rows);
+    out.cardioCount = cardio.rows.length;
+    out.duplicates = out.duplicates.concat(cardio.duplicates);
+    out.warnings = out.warnings.concat(cardio.warnings);
+  }
   return out;
 }
 
@@ -124,7 +134,8 @@ function readSettings(ss) {
     secondaryWeight: toWeight(val(SETTINGS_ROWS.SECONDARY_WEIGHT), SUMMARY.secondaryWeight),
     tertiaryWeight: toWeight(val(SETTINGS_ROWS.TERTIARY_WEIGHT), SUMMARY.tertiaryWeight),
     repMin: Math.min(repMin, repMax),
-    repMax: Math.max(repMin, repMax)
+    repMax: Math.max(repMin, repMax),
+    cardio: cardioSettingsFromColumn(col)   // {everyWeeks, stepMin, stepRpe, deloadPct}; defaults when a cell is blank
   };
 }
 
@@ -167,6 +178,7 @@ function clearSession(opts) {
     if (ui.alert('Clear Session?', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   }
   var hadEntries = sessionHasUserInput(session);
+  if (sessionHasCardio(session)) resetCardioFormats(session);   // the next build may have no cardio: no unit format may linger
   if (session.getLastRow() > 1) {
     session.getRange(2, 1, session.getLastRow() - 1, SESSION_HEADERS.length).clearContent();
   }
@@ -197,10 +209,12 @@ function paintSessionDays(session, rows) {
 
 /** Replace the Session body with planned rows. */
 function writeSession(session, rows) {
+  var hadCardio = sessionHasCardio(session);   // read before the body is cleared: a cardio row leaves its number formats behind
   if (session.getLastRow() > 1) {
     session.getRange(2, 1, session.getLastRow() - 1, SESSION_HEADERS.length).clearContent();
   }
   session.getRange(2, 1, rows.length, SESSION_HEADERS.length).setValues(fillSessionDefaults(rows));
+  formatCardioCells(session, rows, hadCardio);   // before paintSessionDays: clearing a format also clears the fill
   paintSessionDays(session, rows);
 }
 
@@ -221,6 +235,7 @@ function buildSession(opts) {
   }
 
   var settings = readSettings(ss);
+  settings.cardioRows = readCardioRows(ss);
   var progRows = program.getLastRow() > 1
     ? program.getRange(2, 1, program.getLastRow() - 1, PROGRAM_HEADERS.length).getValues() : [];
   var mapRows = map.getLastRow() > 1
@@ -250,8 +265,8 @@ function buildSession(opts) {
 
   writeSession(session, plan.rows);
 
-  var notes = ['Built week ' + settings.week + ': ' + plan.rows.length + ' exercises, target RIR '
-    + plan.rir + '.'];
+  var notes = ['Built week ' + settings.week + ': ' + (plan.rows.length - plan.cardioCount) + ' exercises'
+    + (plan.cardioCount ? ' + ' + plan.cardioCount + ' cardio' : '') + ', target RIR ' + plan.rir + '.'];
   if (plan.unknown.length) notes.push('Not in Exercise Map: ' + plan.unknown.join(', ') + '.');
   if (plan.duplicates.length) notes.push('Duplicates: ' + plan.duplicates.join(', ') + '.');
   var mapDuplicates = duplicateExercises(mapRows);

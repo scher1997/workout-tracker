@@ -32,12 +32,14 @@ function resetForNewUser(opts) {
   withSummaryPaused(function () {
     clearBodyOf(log, LOG_HEADERS.length);
     clearBodyOf(archive, ARCHIVE_HEADERS.length);
+    if (sessionHasCardio(session)) resetCardioFormats(session);
     clearBodyOf(session, SESSION_HEADERS.length);
     paintSessionDays(session, []);
     clearBodyOf(map, MAP_HEADERS.length);
     map.getRange(2, 1, library.length, MAP_HEADERS.length).setValues(library);
     clearBodyOf(program, PROGRAM_HEADERS.length);
     program.getRange(2, 1, rows.length, PROGRAM_HEADERS.length).setValues(rows);
+    writeCardioProgram(program, templateCardioRows(template));
     var put = function (key, value) { settings.getRange(SETTINGS_ROWS[key], 2).setValue(value); };
     put('WEEK', DEFAULTS.week);
     put('MESO_NAME', 'Meso 1');

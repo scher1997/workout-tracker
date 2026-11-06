@@ -181,12 +181,12 @@ function exerciseLibrarySheetTests(ss, check, helpers) {
     var prog = helpers.rowsOf(program, PROGRAM_HEADERS.length);
     var sess = helpers.rowsOf(session, SESSION_HEADERS.length);
     var col = function (c) { return sess.map(function (r) { return r[c - 1]; }); };
-    check('program load: the library came along, Program holds 32 rows, Sessions are built for week 1',
-      [loaded.ok, helpers.rowsOf(map, MAP_HEADERS.length).length, prog.length, sess.length, sess[0][SESSION_COLS.WEEK - 1]], [true, lib.length, 32, 32, 1]);
-    check('program load: four days in order, pairs side by side, nothing unknown',
+    check('program load: the library came along, Program holds 32 rows, Sessions are built for week 1 (32 lifts + 3 cardio sessions)',
+      [loaded.ok, helpers.rowsOf(map, MAP_HEADERS.length).length, prog.length, sess.length, sess[0][SESSION_COLS.WEEK - 1]], [true, lib.length, 32, 35, 1]);
+    check('program load: seven days in order (cardio on Wed, Sat, Sun), pairs side by side, nothing unknown',
       [col(SESSION_COLS.DAY).filter(function (d, i, a) { return a.indexOf(d) === i; }), sess[0][SESSION_COLS.EXERCISE - 1], sess[1][SESSION_COLS.EXERCISE - 1],
         sess[0][SESSION_COLS.MUSCLE - 1], col(SESSION_COLS.MUSCLE).indexOf(UNKNOWN_MUSCLE)],
-      [['Mon', 'Tue', 'Thu', 'Fri'], 'Barbell Bench Press', 'Chest-Supported T-Bar Row', 'Chest', -1]);
+      [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'Barbell Bench Press', 'Chest-Supported T-Bar Row', 'Chest', -1]);
     check('program load: Start Weight is blank and Status says so',
       [sess[0][SESSION_COLS.REC_WEIGHT - 1], statusOf().indexOf('Start Weight is blank') > -1], ['', true]);
 

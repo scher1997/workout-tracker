@@ -1,5 +1,5 @@
 /**
- * SettingsLayout.gs — builds the Settings tab: three tables (Actions, Program setup, Preferences),
+ * SettingsLayout.gs — builds the Settings tab: four tables (Actions, Program setup, Preferences, Cardio),
  * label in column A, value in column B, sized for a phone. Row numbers live in SETTINGS_ROWS (Config.gs).
  * Idempotent: values are kept. A workbook still on the old single-list layout is moved over once.
  */
@@ -78,6 +78,12 @@ function setupSettings(ss, isNew) {
   if (secW.getValue() === '') secW.setValue(SUMMARY.secondaryWeight);
   var terW = sh.getRange(SETTINGS_ROWS.TERTIARY_WEIGHT, 2);
   if (terW.getValue() === '') terW.setValue(SUMMARY.tertiaryWeight);
+  // Cardio cadence: a number pad cell each; a blank cell gets its default, a value the user typed is never changed.
+  Object.keys(CARDIO_SETTINGS).forEach(function (k) {
+    var cell = sh.getRange(SETTINGS_ROWS[k], 2);
+    cell.setDataValidation(numberRule(CARDIO_SETTINGS[k].min, CARDIO_SETTINGS[k].max));
+    if (cell.getValue() === '') cell.setValue(CARDIO_SETTINGS[k].def);
+  });
   var mesoName = sh.getRange(SETTINGS_ROWS.MESO_NAME, 2);
   if (cleanName(mesoName.getValue()) === '') mesoName.setNumberFormat('@').setValue('Meso 1');
 

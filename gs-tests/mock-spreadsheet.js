@@ -136,6 +136,9 @@ class Range {
   getBackground() { return this.sheet.peek(this.row, this.col).bg || '#ffffff'; }   // Sheets reports the default fill as white
   clearDataValidations() { this.each(cell => { cell.dv = null; }); return this; }
   setNumberFormat(f) { this.each(cell => { cell.fmt = f; }); return this; }
+  // Real Sheets: clears formatting (number format, fill, fonts) but keeps values, validation and conditional rules.
+  clearFormat() { this.each(cell => { cell.fmt = ''; cell.bg = ''; }); return this; }
+  getNumberFormat() { return this.sheet.peek(this.row, this.col).fmt; }
   setDataValidation(rule) { this.each(cell => { cell.dv = rule; }); return this; }
   getDataValidation() { return this.sheet.peek(this.row, this.col).dv; }
   insertCheckboxes() {

@@ -70,9 +70,10 @@ function resetSheetTests(ss, check, helpers) {
     var mapRows = helpers.rowsOf(map, MAP_HEADERS.length);
     check('reset: Log, Archive and Sessions are rebuilt clean',
       [done.ok, helpers.rowsOf(logSheet, LOG_HEADERS.length).length, helpers.rowsOf(archive, ARCHIVE_HEADERS.length).length,
-        helpers.rowsOf(session, SESSION_HEADERS.length).length], [true, 0, 0, 32]);
-    check('reset: Exercise Map is the library again (your own row gone), Program is the template',
-      [mapRows.length, mapRows.some(function (r) { return r[0] === 'My Cable Thing'; }), helpers.rowsOf(program, PROGRAM_HEADERS.length).length], [lib.length, false, 32]);
+        helpers.rowsOf(session, SESSION_HEADERS.length).length], [true, 0, 0, 35]);   // 32 lifts + the template's 3 cardio sessions
+    check('reset: Exercise Map is the library again (your own row gone), Program is the template with its cardio block',
+      [mapRows.length, mapRows.some(function (r) { return r[0] === 'My Cable Thing'; }), helpers.rowsOf(program, PROGRAM_HEADERS.length).length, readCardioRowsNonEmpty(ss).length],
+      [lib.length, false, 32, 3]);
     check('reset: week 1 and a fresh mesocycle name, Preferences stay',
       [setting('WEEK').getValue(), setting('MESO_NAME').getValue(), setting('INCL_SECONDARY').getValue()], [1, 'Meso 1', true]);
     check('reset: Status says it is ready, the guide is back and the muscle list follows the map',

@@ -119,6 +119,7 @@ function planSorenessUpdate(sessionRows, editedIdx, ladder, logRows) {
   editedIdx.forEach(function (i) {
     var src = rows[i];
     if (!src || !cleanName(src[SESSION_COLS.EXERCISE - 1])) return;
+    if (isCardioRow(src)) return;   // the lift ladder must not rewrite a cardio target RPE; cardio has its own soreness rule
     var muscle = normalizeName(src[SESSION_COLS.MUSCLE - 1]);
     var day = normalizeName(src[SESSION_COLS.DAY - 1]);
     rows.forEach(function (r, j) {

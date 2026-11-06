@@ -36,10 +36,10 @@ nothing runs. Phone paths never show dialogs; where the menu would ask, they ref
 | Tab | What it is |
 |---|---|
 | **Start Here** | One-page guide for a new user (first-time setup, a training day, Complete Week, phone, adding exercises). Written once by Set up workbook so a copy carries it; Reset for a new user rewrites it. Text is built from `guideLines()` in `Guide.gs`. |
-| **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set). Rows live in `SETTINGS_ROWS`; code only uses the names. |
-| **Program** | You edit this: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max (blank rep cells use the Settings defaults). The source of truth for what a week contains. |
+| **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set), Cardio (how fast cardio builds, see "Cardio" below). Rows live in `SETTINGS_ROWS`; code only uses the names. |
+| **Program** | You edit this: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max (blank rep cells use the Settings defaults). The source of truth for what a week contains. Optional cardio block to the right in columns H:N (see "Cardio"). |
 | **Exercise Map** | Exercise to **Muscle Group** (primary), optional **Secondary** and **Tertiary** muscles (comma lists). No exercise or muscle names live in code: add a row, or a new muscle group, and everything follows. A new workbook starts with the built-in library (below). |
-| **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rep Range and Rep Target are hidden (still in the data; unhide from the column header, Set up workbook hides them again). Script-managed columns are warning-protected. |
+| **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rep Range and Rep Target are hidden (still in the data; unhide from the column header, Set up workbook hides them again). Script-managed columns are warning-protected. Cardio sessions sit in their day (see "Cardio"). |
 | **Log** | One row per logged exercise: Date, Week, Day, Exercise, Primary / Secondary / Tertiary muscle, then the Sessions columns. Secondary / tertiary are copied from the map when logged. |
 | **Archive** | Long-term, chart-ready view across mesocycles (below). |
 | **Muscle Summary** | Sets per muscle group per week (below). Script-written. |
@@ -132,7 +132,8 @@ Flags. Notes and the raw S1-S5 reps stay out.
   first. Rows come in **superset pairs** (1+2, 3+4, ...): antagonists where one exists (chest/back, biceps/triceps,
   quads/hamstrings, hip abduction/adduction, spinal extension/flexion), otherwise muscles that don't compete. There is no
   Superset column; the order carries it. **Start Weight is blank**: type the weight you use in Actual Weight in week 1 and the
-  rules take it from there.
+  rules take it from there. The template also brings its **cardio block** (Wed stairclimber 4x4, Sat incline walk, Sun hike):
+  loading or resetting replaces the cardio block along with the lifts.
 - More programs: add an entry to `PROGRAM_TEMPLATES` in `ProgramTemplates.gs` (a test checks that every exercise exists in the
   library and that upper days stay upper). A menu item per program is one line in `Setup.gs`. Both loaders are menu-only
   (the iPhone does not run Apps Script menus); they are one-time desktop setup.
@@ -152,6 +153,31 @@ Flags. Notes and the raw S1-S5 reps stay out.
 - **Partial credit for helper muscles:** tick **Count secondary muscles** / **Count tertiary muscles** in Settings > Preferences
   (credit per set 0.5 and 0.25 by default, editable). Then a bench set counts 1 for Chest, 0.5 for Triceps and 0.25 for Front Delts
   in the Muscle Summary, and its Total row sums credit, not sets done. Both are ticked by default in a new workbook (an existing choice is never changed; untick them to count main muscles only).
+
+## Cardio
+
+Optional. Hypertrophy stays the priority; cardio is a second, separate set of sessions that never touches the lifting
+rules. Code: `Cardio.gs` (pure above its "Sheet side" marker), tests: `CardioTests.gs`.
+
+- **Program, columns H:N** (G stays blank): Day, Activity, Min, RPE, Goal Min, Goal RPE, Description. One row per cardio
+  session. Whole minutes and whole RPE. For an interval session Min is the total time and RPE is the effort of the work bouts;
+  the Description carries the structure. Use the same Day names as the lifting rows (a cardio row joins its day; a day with
+  only cardio becomes its own block, placed by weekday: Wed between Tue and Thu, Sat and Sun last). `PROGRAM_HEADERS` is still
+  six columns, so everything that reads the lifting plan is untouched.
+- **Sessions:** a cardio row has Muscle Group `Cardio`, which is what marks it. Columns are reused: **Rec Weight = target
+  minutes, Target RIR = target RPE, Actual Weight = actual minutes, Actual RIR = actual RPE** (prefilled and gray like a
+  lift's, shown as `40 min` and `RPE 7` by cell number formats). The hidden Rep Range holds the Description and Notes is
+  prefilled with it (a note you write over it counts as input). Sets, S1..S5, Pump and Connection stay blank.
+- **Done = Tendon filled in.** A session that went to plan is one tap. Started but without Tendon stops Complete Week like an
+  unrated lift. An untouched cardio row is never a warning.
+- **Not logged.** Cardio does not go to Log, Archive, Muscle Summary or Trends, and the progression, stall, soreness-ladder and
+  deload rules skip it. Next week's cardio is rebuilt from Program.
+- **Settings > CARDIO** (rows 21-24): weeks per step (2), minutes per step (2), RPE per step (1), deload minutes % (70). A blank
+  or out-of-range cell uses the default. **Read but not applied yet**, together with Goal Min / Goal RPE.
+- **Planned next:** progression toward the goals on that cadence; soreness and tendon dial-back; the deload factor; and the
+  Wed to Thu rule (leg soreness after cardio dials cardio back first, then trims sets in the earlier lift session).
+- Number formats are per cell, so anything that empties Sessions (`writeSession`, Clear Session, Reset, a test restore)
+  resets the four columns to plain numbers first; a lift row must never show `40 min`.
 
 ## Handing the workbook to a tester
 
@@ -190,8 +216,9 @@ Run it after every push that changes layout. `.claspignore` pushes only `*.gs` a
 Node lives at `C:\Program Files\nodejs`. A new `.gs` file must be added to `gs-tests/gs-files.js`. The mock enforces data
 validation like Sheets does; it does not render charts, enforce protection, or fire onEdit triggers. The full in-Sheet suite
 is about 8,000 Sheets calls and passes Apps Script's 6-minute limit, so it runs in two halves (section times go to
-Extensions > Apps Script > Executions). At Pass 13: pure 351, in-Sheet 124 + 62 = 186, mock 203
-(the extra 17 are checks only the runner can do: setup and its counting defaults, the action lock, recovery of a killed run).
+Extensions > Apps Script > Executions). At Pass 14 (cardio foundation): pure 394, mock 216; in-Sheet expected 124 + 75 = 199
+until the next real-Sheet run confirms it (Pass 13 was 124 + 62 = 186). The mock total is the in-Sheet total plus 17 checks only
+the runner can do: setup and its counting defaults, the action lock, recovery of a killed run.
 
 **The sheet tests overwrite Program, Sessions, Log, Archive, Exercise Map and Settings.** Before touching anything they save
 a backup to a hidden **Test Backup** tab; a normal run restores from memory and deletes the tab, and the next run restores
@@ -218,6 +245,7 @@ with no backup: use it on a copy of the workbook only.
 | `ExerciseLibraryUpper.gs`, `ExerciseLibraryLower.gs` | Data only: the exercise library rows (Exercise, Primary, Secondary, Tertiary) |
 | `ExerciseLibrary.gs` | `LIBRARY_MUSCLES`, `planLibraryMerge()` (pure), `loadExerciseLibrary()` |
 | `ExerciseMapGuard.gs` | `duplicateExercises()`, `muscleTypos()` (pure); `setupMapGuard()` (validation + red tint), `setupMuscleList()` / `refreshMuscleList()` (Muscle Group dropdown), `reportMapProblems()` |
+| `Cardio.gs` | Optional cardio: `isCardioRow()`, `planCardioRows()`, `mergeCardioRows()` (pure); Program H:N reader / writer, headers, validation, cardio number formats |
 | `Guide.gs`, `Reset.gs` | The Start Here tab text and writer; `resetForNewUser()` (menu, copy only, asks for RESET) |
 | `ProgramTemplates.gs` | `PROGRAM_TEMPLATES` (superset-paired days), `loadProgramTemplate()` |
 | `Trends.gs` | Trends series (pure), chart, dropdown hook |

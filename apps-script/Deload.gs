@@ -130,7 +130,8 @@ function planDeloadWeek(programRows, logRows, lookup, settings) {
     }
     overrides[key] = ov;
   });
-  var next = { week: settings.week + 1, rirLadder: settings.rirLadder, repMin: settings.repMin, repMax: settings.repMax };
+  var next = { week: settings.week + 1, rirLadder: settings.rirLadder, repMin: settings.repMin, repMax: settings.repMax,
+    cardioRows: settings.cardioRows, cardio: settings.cardio };   // cardio in a deload week: Pass 2 (minutes x deload %, RPE -1)
   var plan = planSessionRows(programRows, lookup, next, overrides);
   plan.week = next.week;
   plan.summary = summary;
@@ -173,7 +174,8 @@ function makeDeloadWeek() {
   var progRows = program.getLastRow() > 1
     ? program.getRange(2, 1, program.getLastRow() - 1, PROGRAM_HEADERS.length).getValues() : [];
   var mapRows = map.getLastRow() > 1 ? map.getRange(2, 1, map.getLastRow() - 1, 2).getValues() : [];
-  var prev = { week: settings.week - 1, rirLadder: settings.rirLadder, repMin: settings.repMin, repMax: settings.repMax };
+  var prev = { week: settings.week - 1, rirLadder: settings.rirLadder, repMin: settings.repMin, repMax: settings.repMax,
+    cardioRows: readCardioRows(ss), cardio: settings.cardio };
   var plan = planDeloadWeek(progRows, readLogRows(log), buildMuscleLookup(mapRows), prev);
   if (!plan.rows.length) return refuse('Program has no exercises. Add rows to Program first.');
   writeSession(session, plan.rows);

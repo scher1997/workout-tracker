@@ -35,6 +35,8 @@ function guideLines() {
     ['Program tab: one row per exercise per day: Day, Exercise (pick from the dropdown), Sets, Start Weight (blank is fine), Rep Min, Rep Max.', 'p'],
     ['Exercise Map tab: every exercise and the muscles it trains. Muscle Group is the main muscle; Secondary and Tertiary muscles get partial credit. '
       + 'To add an exercise, type it in the next empty row. The same exercise cannot be entered twice, and Muscle Group has a dropdown so a muscle is always spelled the same way.', 'p'],
+    ['Optional cardio: columns H to N on the Program tab (Day, Activity, Min, RPE, Goal Min, Goal RPE, Description). Each cardio session shows up in its day on Sessions '
+      + 'with minutes and RPE prefilled in gray: type over what differed and pick Tendon to finish it. Cardio is not logged and never changes your lifting.', 'p'],
     ['Muscle Summary and Trends: weekly sets per muscle group and a chart of your progress. They refresh by themselves.', 'p'],
     ['Good to know', 'h'],
     ['If an action does not run, read Status on the Settings tab: it says why. Columns the script manages show a warning if you edit them; leave them alone. '

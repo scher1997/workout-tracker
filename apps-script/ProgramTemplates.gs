@@ -34,6 +34,13 @@ var PROGRAM_TEMPLATES = [
         ['Hip Abduction Machine', 3, 12, 20], ['Hip Adduction Machine', 3, 12, 20],
         ['Seated Calf Raise', 3, 10, 15], ['GHD Side Bend', 3, 10, 15]
       ] }
+    ],
+    // Optional cardio, Program H:N order: Day, Activity, Min, RPE, Goal Min, Goal RPE, Description. RPE is the work-bout effort.
+    // Wed falls between Tue and Thu, Sat and Sun are the easy days. A blank goal = hold that value.
+    cardio: [
+      ['Wed', 'Stairclimber', 40, 7, '', 9, 'Norwegian 4x4: 10 easy, 4 x 4 min hard (3 easy between), 5 cooldown. Back upright, no rails.'],
+      ['Sat', 'Incline walk', 30, 4, 60, 5, 'Steady incline 8-12% at 3-3.5 mph, full sentences. Daily steps do not count.'],
+      ['Sun', 'Hike', 60, 3, 120, 4, 'Long walk or hike, time on feet. Shorten it if you are tired heading into Monday.']
     ]
   }
 ];
@@ -97,10 +104,13 @@ function loadProgramTemplate(opts) {
   var rows = templateProgramRows(template);
   if (program.getLastRow() > 1) program.getRange(2, 1, program.getLastRow() - 1, PROGRAM_HEADERS.length).clearContent();
   program.getRange(2, 1, rows.length, PROGRAM_HEADERS.length).setValues(rows);
+  var cardio = templateCardioRows(template);
+  writeCardioProgram(program, cardio);   // the cardio block is replaced too (empty when the template has none)
   buildSession({ interactive: interactive });
 
   var built = String(ss.getSheetByName(TABS.SETTINGS).getRange(SETTINGS_ROWS.STATUS, 2).getValue());
-  var done = 'Program "' + template.name + '" loaded (' + rows.length + ' exercises over ' + template.days.length + ' days). '
+  var done = 'Program "' + template.name + '" loaded (' + rows.length + ' exercises over ' + template.days.length + ' days'
+    + (cardio.length ? ', ' + cardio.length + ' cardio sessions' : '') + '). '
     + built + ' Start Weight is blank: enter the weight you use in Actual Weight.';
   setStatus(ss, done);
   ss.toast('Program "' + template.name + '" loaded', 'Workout Tracker', 6);

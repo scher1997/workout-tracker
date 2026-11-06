@@ -44,6 +44,7 @@ function setupWorkbook() {
   setupGuide(ss, false);   // the Start Here text is written once; Reset for a new user rewrites it
   setupSettings(ss, fresh[TABS.SETTINGS]);
   setupHeaderTab(ss, TABS.PROGRAM, PROGRAM_HEADERS);
+  setupCardioProgramHeaders(ss);   // optional cardio block, Program H:N
   setupHeaderTab(ss, TABS.MAP, MAP_HEADERS);
   setupHeaderTab(ss, TABS.SESSION, SESSION_HEADERS);
   ss.getSheetByName(TABS.SESSION).setColumnWidth(SESSION_COLS.FLAGS, 320);
@@ -128,6 +129,7 @@ function seedProgramFromMap(ss) {
   var fits = template && !templateMissingExercises(template, mapRows.map(function (r) { return r[0]; })).length;
   var rows = fits ? templateProgramRows(template) : planSeedProgram(mapRows, SEED_PROGRAM.days, SEED_PROGRAM.sets);
   if (rows.length) program.getRange(2, 1, rows.length, PROGRAM_HEADERS.length).setValues(rows);
+  if (fits) writeCardioProgram(program, templateCardioRows(template));
 }
 
 function setupProgramValidation(ss) {
@@ -141,6 +143,7 @@ function setupProgramValidation(ss) {
   program.getRange('C2:C1000').setDataValidation(numberRule(1, 20));
   program.getRange('D2:D1000').setDataValidation(numberRule(0, 2000));
   program.getRange('E2:F1000').setDataValidation(numberRule(1, 100));
+  setupCardioValidation(ss);   // Activity list and number pads for the cardio block (H:N)
 }
 
 function setupSessionValidation(ss) {

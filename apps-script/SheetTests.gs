@@ -55,6 +55,7 @@ function runSheetTests(part) {
   // Back up user data (in memory and in the hidden Test Backup tab), then run build tests on a clean slate
   var backup = captureTestBackup(ss);
   saveTestBackup(ss, backup);
+  writeCardioProgram(program, []);   // the user's cardio block (Program H:N) would add rows to every build below; it is restored with the backup
   SUMMARY_STATE.paused = true;   // keep the earlier sections fast; the Muscle Summary section turns it back on
   try {
     var mapRows = rowsOf(ss.getSheetByName(TABS.MAP), 2).filter(function (r) { return r[0] && r[1]; });
@@ -117,6 +118,9 @@ function runSheetTests(part) {
       // 14. Pass 10C: Actual RIR / Weight defaults, number pad cells, frozen columns (SessionLayoutTests.gs)
       sessionLayoutSheetTests(ss, check, helpers);
       lap('session layout');
+      // 15. Pass 14: cardio rows in Sessions, the Program cardio block (CardioTests.gs)
+      cardioSheetTests(ss, check, helpers);
+      lap('cardio');
     }
   } catch (e) {
     check('sheet tests ran without error', String(e), '');
