@@ -136,8 +136,16 @@ class Range {
   getBackground() { return this.sheet.peek(this.row, this.col).bg || '#ffffff'; }   // Sheets reports the default fill as white
   clearDataValidations() { this.each(cell => { cell.dv = null; }); return this; }
   setNumberFormat(f) { this.each(cell => { cell.fmt = f; }); return this; }
-  // Real Sheets: clears formatting (number format, fill, fonts) but keeps values, validation and conditional rules.
-  clearFormat() { this.each(cell => { cell.fmt = ''; cell.bg = ''; }); return this; }
+  // Observed on the real Sheet (sheet tests, 2026-11-06): clearFormat() clears the fill AND deletes any conditional-format rule
+  // that overlaps the range, and it did not take a number format set with setNumberFormat back to plain. Code must not use it
+  // on a range that carries rules (the Sessions gray look); reset a number format with setNumberFormat instead.
+  clearFormat() {
+    this.each(cell => { cell.bg = ''; });
+    const r1 = this.row, r2 = this.getLastRow(), c1 = this.col, c2 = this.getLastColumn();
+    this.sheet.cfRules = (this.sheet.cfRules || []).filter(rule => !rule.getRanges().some(g =>
+      g.row <= r2 && g.getLastRow() >= r1 && g.col <= c2 && g.getLastColumn() >= c1));
+    return this;
+  }
   getNumberFormat() { return this.sheet.peek(this.row, this.col).fmt; }
   setDataValidation(rule) { this.each(cell => { cell.dv = rule; }); return this; }
   getDataValidation() { return this.sheet.peek(this.row, this.col).dv; }

@@ -214,7 +214,7 @@ function writeSession(session, rows) {
     session.getRange(2, 1, session.getLastRow() - 1, SESSION_HEADERS.length).clearContent();
   }
   session.getRange(2, 1, rows.length, SESSION_HEADERS.length).setValues(fillSessionDefaults(rows));
-  formatCardioCells(session, rows, hadCardio);   // before paintSessionDays: clearing a format also clears the fill
+  formatCardioCells(session, rows, hadCardio);
   paintSessionDays(session, rows);
 }
 

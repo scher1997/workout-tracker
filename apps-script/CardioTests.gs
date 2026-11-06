@@ -186,6 +186,10 @@ function cardioSheetTests(ss, check, h) {
         isMin(4, 'REC_WEIGHT') || isRpe(4, 'RIR') || isMin(4, 'ACTUAL_WEIGHT') || isRpe(4, 'ACTUAL_RIR')],
       [true, true, true, true, false, false]);
     check('cardio build: a fresh week is not "entered data"', sessionHasUserInput(session), false);
+    // Regression (real-Sheet run 2026-11-06): clearFormat() on these columns deleted their gray-while-default rules.
+    var grayRules = function () { return session.getConditionalFormatRules().map(function (r) { return r.getRanges()[0].getColumn(); }); };
+    check('cardio build: the gray-while-default rules on Actual RIR and Actual Weight are still there',
+      grayRules(), defaultLookPairs().map(function (p) { return p[0]; }));
 
     // Finish: the lift needs its three ratings, the cardio rows only Tendon
     h.enter(2, { S1: 12 });
@@ -212,6 +216,8 @@ function cardioSheetTests(ss, check, h) {
       anyUnit = anyUnit || isMin(r, 'REC_WEIGHT') || isRpe(r, 'RIR') || isMin(r, 'ACTUAL_WEIGHT') || isRpe(r, 'ACTUAL_RIR');
     }
     check('cardio removed: the rebuilt week has lifts only and no cell keeps a unit format', [plain.length, anyUnit], [2, false]);
+    check('cardio removed: the gray-while-default rules survived Clear Session and the rebuild',
+      grayRules(), defaultLookPairs().map(function (p) { return p[0]; }));
 
     // The test backup keeps the cardio block
     writeCardioProgram(program, CARDIO_TEST_PROGRAM);

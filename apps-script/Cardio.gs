@@ -172,21 +172,28 @@ function cardioFormatColumns() {
   return { min: [SESSION_COLS.REC_WEIGHT, SESSION_COLS.ACTUAL_WEIGHT], rpe: [SESSION_COLS.RIR, SESSION_COLS.ACTUAL_RIR] };
 }
 
+/** The number format of a Sessions cell nobody formats (S1 of the first row): what "plain number" is in this Sheet. */
+function plainNumberFormat(session) {
+  return session.getRange(2, SESSION_COLS.S1).getNumberFormat();
+}
+
 /**
- * Put the four cardio columns (Rec Weight, Target RIR, Actual RIR, Actual Weight) back to plain numbers. Clearing a format
- * also clears the cell's fill, so call paintSessionDays afterwards. Anything that empties the Sessions body of a week that
- * had cardio calls this (writeSession, clearSession, Reset): a lift row must never show "38 min".
+ * Put the four cardio columns (Rec Weight, Target RIR, Actual RIR, Actual Weight) back to plain numbers. Anything that empties
+ * the Sessions body of a week that had cardio calls this (writeSession, clearSession, Reset, a test restore): a lift row must
+ * never show "38 min". Do NOT use clearFormat() for this: on the real Sheet it also deletes the conditional-format rules in its
+ * range (the gray-while-default look on Actual RIR / Actual Weight) and did not reset the number format either.
  */
 function resetCardioFormats(session) {
+  var plain = plainNumberFormat(session);
   var body = session.getMaxRows() - 1;
   [[SESSION_COLS.REC_WEIGHT, 1], [SESSION_COLS.RIR, 1], [SESSION_COLS.ACTUAL_RIR, 2]].forEach(function (p) {
-    session.getRange(2, p[0], body, p[1]).clearFormat();
+    session.getRange(2, p[0], body, p[1]).setNumberFormat(plain);
   });
 }
 
 /**
  * Give cardio cells their unit ("38 min", "RPE 7"). Formats are per cell and survive a rebuild, so when the old or the new
- * week has a cardio row the columns are reset first. Call after the values are written and before paintSessionDays.
+ * week has a cardio row the columns are reset first. Call after the values are written.
  */
 function formatCardioCells(session, rows, hadCardio) {
   var cardioAt = [];

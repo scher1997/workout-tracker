@@ -216,7 +216,7 @@ Run it after every push that changes layout. `.claspignore` pushes only `*.gs` a
 Node lives at `C:\Program Files\nodejs`. A new `.gs` file must be added to `gs-tests/gs-files.js`. The mock enforces data
 validation like Sheets does; it does not render charts, enforce protection, or fire onEdit triggers. The full in-Sheet suite
 is about 8,000 Sheets calls and passes Apps Script's 6-minute limit, so it runs in two halves (section times go to
-Extensions > Apps Script > Executions). At Pass 14 (cardio foundation): pure 394, mock 216; in-Sheet expected 124 + 75 = 199
+Extensions > Apps Script > Executions). At Pass 14 (cardio foundation): pure 394, mock 218; in-Sheet expected 124 + 77 = 201
 until the next real-Sheet run confirms it (Pass 13 was 124 + 62 = 186). The mock total is the in-Sheet total plus 17 checks only
 the runner can do: setup and its counting defaults, the action lock, recovery of a killed run.
 
@@ -258,6 +258,9 @@ with no backup: use it on a copy of the workbook only.
 - A Log row in code is `[Date, ...Session columns, Secondary, Tertiary]`; anything reading the Log sheet directly must go
   through `logRowFromSheet` / `logRowToSheet`.
 - No top-level code in one `.gs` file may read another file's globals (load order is not guaranteed): derived constants go in `Config.gs`.
+- Never call `clearFormat()` on a Sessions range: on the real Sheet it also deletes the conditional-format rules in that range
+  (the gray-while-default look) and did not reset a number format. Reset number formats with `setNumberFormat`; Set up workbook
+  re-creates the rules. The mock reproduces this.
 - Rep Range and the hidden Sessions columns are hidden, not deleted, because the gray compare, progression and override
   recalculation use them.
 - Phone checklist and results: `docs/iphone-test-checklist.md`. Ideas not scheduled: `docs/aspirations.md`.
