@@ -89,6 +89,13 @@ function runExerciseLibraryTests() {
   check('merge: running it again changes nothing', planLibraryMerge(merged.rows, small).changed, false);
   check('merge: a reordered map counts as a change', planLibraryMerge([small[1], small[0]], small).changed, true);
   check('merge: nothing of yours is dropped', planLibraryMerge(mine, small).rows.length, 3);
+  var twins = [['My Lift', 'Biceps', '', ''], ['Other', 'Lats', '', ''], ['my  lift', 'Triceps', '', ''], ['wibble row', 'Back', '', ''], ['WIBBLE ROW', 'Lats', '', '']];
+  var cleaned = planLibraryMerge(twins, small);
+  check('merge: identical names become one row (library wins its own, your lowest wins the rest, in the first one\'s place)',
+    [cleaned.rows.map(function (r) { return r[0] + ':' + r[1]; }), cleaned.kept, cleaned.duplicates, duplicateExercises(cleaned.rows).length],
+    [['Zork Press:Chest', 'Wibble Row:Lats', 'my lift:Triceps', 'Other:Lats'], 2, 2, 0]);
+  check('merge: a map with a repeated name counts as changed, and a clean run afterwards changes nothing',
+    [cleaned.changed, planLibraryMerge(cleaned.rows, small).changed, planLibraryMerge(cleaned.rows, small).duplicates], [true, false, 0]);
 
   // Primaries first in the Muscle Summary even when a helper muscle shows up earlier (hinge before calves, spine last)
   check('muscle order: a secondary-only muscle never jumps ahead of a later primary',
@@ -183,6 +190,10 @@ function exerciseLibrarySheetTests(ss, check, helpers) {
     setupMapGuard(ss);
     onSettingsEdit({ range: map.getRange(after.length + 2, 1) });
     check('duplicate guard: a pasted duplicate is named in Status with its rows', statusOf().indexOf('Duplicate in Exercise Map: "Barbell Curl" (rows') > -1, true);
+    var healed = loadExerciseLibrary({ interactive: false });   // with the rule back on, writing the pasted duplicate back would be rejected
+    check('library load: a repeated name is merged into one row without an error, and Status says so',
+      [healed.ok, healed.duplicates, duplicateExercises(helpers.rowsOf(map, MAP_HEADERS.length)).length, statusOf().indexOf('1 repeated name(s) merged') > -1],
+      [true, 1, 0, true]);
     check('duplicate guard: the rule is back on column A after the paste',
       [String(map.getRange(2, 1).getDataValidation().getCriteriaType()), map.getConditionalFormatRules().length], ['CUSTOM_FORMULA', 1]);
 

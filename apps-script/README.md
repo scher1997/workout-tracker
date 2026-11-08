@@ -159,7 +159,7 @@ Flags. Notes and the raw S1-S5 reps stay out.
   library.
 - **No duplicates.** Typing an exercise that is already in the map (any case or spacing) is rejected. A paste or a script
   skips that rule, so a duplicate that gets in turns red and Status names it and its rows, on a Map edit and when Sessions are
-  built. The first row is the one lookups use only by accident; delete or rename the other.
+  built. Lookups use the lowest of two identical rows; delete or rename the other, or run Workout > Load exercise library, which merges repeated names into one row (your lowest wins).
 - **Muscle spelling.** The Muscle Group column has a dropdown of the groups in use (a list the script keeps in column F of the
   Exercise Map; warn-only, so a new group can still be typed). The Secondary Muscles column has the same dropdown (also warn-only; one muscle per cell); Tertiary cells stay free text. After a Map edit, a
   muscle used by one exercise that is within two letters of a name used by three or more (Tricep vs Triceps, Quad vs Quads) is
