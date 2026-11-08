@@ -23,18 +23,22 @@ function guideLines() {
     ['Each training day', 'h'],
     ['1. Open the Sessions tab. Rows are grouped and tinted by day. The gray numbers are the plan: sets, Actual RIR and Actual Weight come prefilled.', 'p'],
     ['2. Type over only what differed: the reps you really did, the weight you really used (Actual Weight) and how many reps you had left (Actual RIR). '
-      + 'The first week has no Start Weight, so type the weight you used in Actual Weight.', 'p'],
+      + 'If a Program row has no Start Weight, type the weight you used in Actual Weight.', 'p'],
     ['3. After each exercise pick Pump, Tendon and Connection. An exercise counts as done once all three are filled in. Soreness (pick it before training) and Notes are optional.', 'p'],
     ['End of the week', 'h'],
     ['Pick "' + A.WEEK + '": on a phone from the Action dropdown at the top of Settings, on a computer from the Workout menu. It logs every done exercise and builds next week. '
       + 'Exercises you did not touch only produce a warning. One you started but did not rate stops it and names the exercise.', 'p'],
+    ['If a lift comes in far under the program (less than "' + L.SHORT_PCT + '" of the planned weight x reps x sets, 75% to start), Status lists it and next week\'s Flags column says '
+      + '"' + SHORTFALL.flagPrefix + '". With "' + L.SHORT_RESPONSE + '" on "' + SHORTFALL.responses.adjust + '", a lift whose reps were also under its Rep Min gets a lighter weight next week '
+      + '(estimated from what you just lifted, with the reps back at Rep Min). Choose "' + SHORTFALL.responses.notice + '" to change nothing and ease the Program tab yourself. '
+      + 'Using a lighter weight than planned is fine: it only counts as short if the total volume drops.', 'p'],
     ['On your phone', 'h'],
     ['The Sheets app has no Workout menu. Use the Action dropdown at the top of the Settings tab (' + [A.BUILD, A.WEEK, A.CLEAR, A.DELOAD, A.SUMMARY, A.NEW_MESO].join(', ')
       + '). The Status cell under it says what happened or why it refused. Do the first-time setup on a computer.', 'p'],
     ['Your program and exercises', 'h'],
     ['Program tab: one row per exercise per day: Day, Exercise (pick from the dropdown), Sets, Start Weight (blank is fine), Rep Min, Rep Max.', 'p'],
     ['Exercise Map tab: every exercise and the muscles it trains. Muscle Group is the main muscle; Secondary and Tertiary muscles get partial credit. '
-      + 'To add an exercise, type it in the next empty row. The same exercise cannot be entered twice, and Muscle Group has a dropdown so a muscle is always spelled the same way.', 'p'],
+      + 'To add an exercise, type it in the next empty row. The same exercise cannot be entered twice, and Muscle Group and Secondary Muscles have a dropdown so a muscle is always spelled the same way (Tertiary is free text).', 'p'],
     ['Optional cardio: columns H to N on the Program tab (Day, Activity, Min, RPE, Goal Min, Goal RPE, Description). Each cardio session shows up in its day on Sessions '
       + 'with minutes and RPE prefilled in gray: type over what differed and pick Tendon to finish it. Cardio is not logged and never changes your lifting.', 'p'],
     ['Muscle Summary and Trends: weekly sets per muscle group and a chart of your progress. They refresh by themselves.', 'p'],

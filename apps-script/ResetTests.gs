@@ -21,6 +21,9 @@ function runResetTests() {
   check('guide: names the two counting settings and the first program',
     [SETTINGS_LABELS.INCL_SECONDARY, SETTINGS_LABELS.INCL_TERTIARY, SETTINGS_LABELS.SECONDARY_WEIGHT, SETTINGS_LABELS.TERTIARY_WEIGHT, SETTINGS_LABELS.WEEK, 'Set up workbook', 'Load program: ' + PROGRAM_TEMPLATES[0].name]
       .filter(function (s) { return text.indexOf(s) === -1; }), []);
+  check('guide: explains short weeks with the setting names and both responses',
+    [SETTINGS_LABELS.SHORT_PCT, SETTINGS_LABELS.SHORT_RESPONSE, SHORTFALL.responses.adjust, SHORTFALL.responses.notice, SHORTFALL.flagPrefix]
+      .filter(function (s) { return text.indexOf(s) === -1; }), []);
   check('guide: mentions every tab a new user touches', [TABS.SESSION, TABS.PROGRAM, TABS.MAP, TABS.SETTINGS].filter(function (t) { return text.indexOf(t) === -1; }), []);
 
   // Muscle spelling (ExerciseMapGuard.gs)
