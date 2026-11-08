@@ -58,6 +58,11 @@ function runSheetTests(part) {
   writeCardioProgram(program, []);   // the user's cardio block (Program H:N) would add rows to every build below; it is restored with the backup
   SUMMARY_STATE.paused = true;   // keep the earlier sections fast; the Muscle Summary section turns it back on
   try {
+    // The tests assume the default Target RIR ladder and rep range, not the ones in your Settings (the backup puts yours back).
+    var settingsTab = ss.getSheetByName(TABS.SETTINGS);
+    settingsTab.getRange(SETTINGS_ROWS.RIR_LADDER, 2).setNumberFormat('@').setValue(DEFAULTS.rirLadder.join(','));
+    settingsTab.getRange(SETTINGS_ROWS.REP_MIN, 2).setValue(DEFAULTS.repMin);
+    settingsTab.getRange(SETTINGS_ROWS.REP_MAX, 2).setValue(DEFAULTS.repMax);
     var mapRows = rowsOf(ss.getSheetByName(TABS.MAP), 2).filter(function (r) { return r[0] && r[1]; });
     if (mapRows.length < 2) throw new Error('Exercise Map needs at least 2 rows to run build tests');
     var exA = mapRows[0][0], exB = mapRows[1][0];
@@ -126,7 +131,8 @@ function runSheetTests(part) {
       lap('cardio');
     }
   } catch (e) {
-    check('sheet tests ran without error', String(e), '');
+    // The first stack lines say which test function threw (an error message alone does not)
+    check('sheet tests ran without error', String(e) + (e && e.stack ? ' | ' + String(e.stack).split('\n').slice(0, 5).join(' / ') : ''), '');
   } finally {
     // Restore the user's own data; the backup tab goes only after the restore went through (a throw leaves it for the next run)
     restoreTestBackup(ss, backup);

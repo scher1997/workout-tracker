@@ -32,6 +32,10 @@ prefCell('INCL_TERTIARY').setValue(false);
 run('setupWorkbook()');
 check('setup: an unticked option stays unticked after another setup', [prefCell('INCL_SECONDARY').getValue(), prefCell('INCL_TERTIARY').getValue()], [true, false]);
 prefCell('INCL_TERTIARY').setValue(true);
+// Settings that differ from the defaults, like a real workbook that has been customised: the tests must not depend on the
+// default RIR ladder or rep range (runSheetTests sets its own, and the backup puts these back).
+const customise = (key, value) => env.ss.getSheetByName('Settings').getRange(run('SETTINGS_ROWS.' + key), 2).setValue(value);
+customise('RIR_LADDER', '3,3,2,2,1,1,0'); customise('REP_MIN', 4); customise('REP_MAX', 15);
 
 // A run killed by the 6-minute limit leaves its backup in the hidden "Test Backup" tab and the tests' data in the workbook.
 // Simulate that here (runner-only: the real Sheet cannot be killed on purpose); the run below must put the user's data back.
