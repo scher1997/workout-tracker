@@ -135,7 +135,8 @@ function readSettings(ss) {
     tertiaryWeight: toWeight(val(SETTINGS_ROWS.TERTIARY_WEIGHT), SUMMARY.tertiaryWeight),
     repMin: Math.min(repMin, repMax),
     repMax: Math.max(repMin, repMax),
-    cardio: cardioSettingsFromColumn(col)   // {everyWeeks, stepMin, stepRpe, deloadPct}; defaults when a cell is blank
+    cardio: cardioSettingsFromColumn(col),   // {everyWeeks, stepMin, stepRpe, deloadPct}; defaults when a cell is blank
+    shortfall: shortfallSettingsFromColumn(col)   // {ratio, adjust}; defaults when a cell is blank
   };
 }
 

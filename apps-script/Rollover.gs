@@ -63,7 +63,7 @@ function nextTarget(logRow, range, carryOnly) {
 
 /** Empty plan summary: exercise names per bucket, plus the deload advice once planNextWeek has counted stalls. */
 function newSummary() {
-  return { increase: [], hold: [], carry: [], fresh: [], maintain: [], technique: [], swap: [], stalled: [], deload: [],
+  return { increase: [], hold: [], carry: [], fresh: [], maintain: [], technique: [], swap: [], stalled: [], deload: [], short: [],
     deloadAdvice: null };
 }
 
@@ -99,13 +99,16 @@ function planNextWeek(programRows, logRows, lookup, settings) {
   var overrides = {};
   var summary = newSummary();
   var logged = 0;
+  var shortCfg = shortfallConfig(settings);   // Shortfall.gs
+  var nextRir = rirForWeek(settings.rirLadder, workingWeekNumber(logRows, settings.week + 1));
   programRows.forEach(function (r) {
     var exercise = cleanName(r[1]);
     if (!exercise) return;
     var key = overrideKey(r[0], exercise);
     if (overrides[key]) return; // duplicate Program rows share one result
     var found = latest[key];
-    var res = found ? nextTarget(found.row, rowRepRange(r, settings), found.week < workingWeek) : null;
+    var range = rowRepRange(r, settings);
+    var res = found ? nextTarget(found.row, range, found.week < workingWeek) : null;
     if (!res) { summary.fresh.push(exercise); return; }
     logged++;
     var ov = { weight: res.weight, repTarget: res.repTarget };
@@ -113,6 +116,15 @@ function planNextWeek(programRows, logRows, lookup, settings) {
     if (res.action === 'maintain') {
       ov.sets = maintenanceSets(toPosInt(r[2], DEFAULTS.sets));
       flags.push(FEEDBACK.flags.maintain);
+    }
+    if (res.action === 'hold') {   // a week far under the program: tell the user, and lower the weight if it was too heavy for the range
+      var sf = shortfallCheck(found.row, range, shortCfg);
+      if (sf && sf.short) {
+        var lowered = shortCfg.adjust && sf.belowMin ? reducedWeight(sf, range.min, nextRir) : null;
+        if (lowered !== null) { ov.weight = lowered; ov.repTarget = range.min; }
+        flags.push(shortfallFlag(sf, lowered));
+        summary.short.push(shortfallLabel(exercise, sf, lowered));
+      }
     }
     var history = exerciseHistory(working, key, settings.week);
     var connection = connectionAction(history);
@@ -275,6 +287,12 @@ function completeWeek(opts) {
   if (s.increase.length) notes.push('Weight up: ' + s.increase.join(', ') + '.');
   if (s.hold.length) notes.push(s.hold.length + ' same weight, more reps.');
   if (s.maintain.length) notes.push('Tendon maintenance (weight held, one set fewer): ' + s.maintain.join(', ') + '.');
+  if (s.short.length) {
+    var anyLowered = s.short.some(function (l) { return l.indexOf('→') > -1; });
+    notes.push(anyLowered
+      ? 'Fell well short of the program (arrow = weight lowered for next week): ' + s.short.join(', ') + '.'
+      : 'Fell well short of the program, consider easing it on the Program tab: ' + s.short.join(', ') + '.');
+  }
   if (s.technique.length) notes.push('Technique check: ' + s.technique.join(', ') + '.');
   if (s.swap.length) notes.push('Consider swapping: ' + s.swap.join(', ') + '.');
   if (s.stalled.length) notes.push('Stalled ' + DELOAD.stallWeeks + '+ weeks: ' + s.stalled.join(', ') + '.');

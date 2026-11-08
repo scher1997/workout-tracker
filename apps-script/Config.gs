@@ -116,14 +116,17 @@ var SETTINGS_ROWS = {
   // Preferences: persistent options
   DELOAD_AT_END: 14, INCL_SECONDARY: 15, INCL_TERTIARY: 16, SECONDARY_WEIGHT: 17, TERTIARY_WEIGHT: 18,
   // Cardio: how fast cardio builds (CARDIO_SETTINGS has the defaults)
-  CARDIO_EVERY_WEEKS: 21, CARDIO_STEP_MIN: 22, CARDIO_STEP_RPE: 23, CARDIO_DELOAD_PCT: 24
+  CARDIO_EVERY_WEEKS: 21, CARDIO_STEP_MIN: 22, CARDIO_STEP_RPE: 23, CARDIO_DELOAD_PCT: 24,
+  // Short weeks: what counts as far under the program and what to do about it (SHORTFALL has the defaults)
+  SHORT_PCT: 27, SHORT_RESPONSE: 28
 };
 // Section title rows (first row) and the last row of each table.
 var SETTINGS_SECTIONS = [
   { row: 1, last: 4, title: 'ACTIONS', hint: 'Pick an action to run it' },
   { row: 6, last: 11, title: 'PROGRAM SETUP', hint: 'Set once per mesocycle' },
   { row: 13, last: 18, title: 'PREFERENCES', hint: 'Change any time' },
-  { row: 20, last: 24, title: 'CARDIO', hint: 'How fast cardio builds' }
+  { row: 20, last: 24, title: 'CARDIO', hint: 'How fast cardio builds' },
+  { row: 26, last: 28, title: 'SHORT WEEKS', hint: 'A lift far under the program' }
 ];
 var SETTINGS_LABELS = {
   WEEK: 'Current week', STATUS: 'Status', ACTION: 'Action',
@@ -132,7 +135,8 @@ var SETTINGS_LABELS = {
   DELOAD_AT_END: 'Deload after last week', INCL_SECONDARY: 'Count secondary muscles',
   INCL_TERTIARY: 'Count tertiary muscles', SECONDARY_WEIGHT: 'Secondary credit per set', TERTIARY_WEIGHT: 'Tertiary credit per set',
   CARDIO_EVERY_WEEKS: 'Cardio: weeks per step', CARDIO_STEP_MIN: 'Cardio: minutes per step',
-  CARDIO_STEP_RPE: 'Cardio: RPE per step', CARDIO_DELOAD_PCT: 'Cardio: deload minutes %'
+  CARDIO_STEP_RPE: 'Cardio: RPE per step', CARDIO_DELOAD_PCT: 'Cardio: deload minutes %',
+  SHORT_PCT: 'Short: % of program', SHORT_RESPONSE: 'Short: response'
 };
 // Entries of the Settings > Action dropdown. The cell goes back to NONE as soon as an action starts.
 var SETTINGS_ACTIONS = {
@@ -178,6 +182,17 @@ var FEEDBACK = {
     swap: 'Swap suggested: no muscle connection 2 weeks in a row',
     recovery: 'Under-recovered: still sore 2 weeks in a row, consider trimming a set'
   }
+};
+
+// Short weeks (Shortfall.gs): an exercise is "short" when the volume done (weight x reps entered) is under pct % of the volume
+// programmed (Rec Weight x Rep Target x Sets). A notice is always given. With the "adjust" response, a short exercise whose average
+// reps were also under its Rep Min gets a lower weight next week: the Epley one-rep-max estimate (e1rm = w x (1 + reps / 30)) of what
+// was done, solved for the weight at which Rep Min reps lands on next week's target RIR. The Program tab is never edited.
+var SHORTFALL = {
+  pct: { def: 75, min: 10, max: 100 },
+  responses: { adjust: 'Adjust next week', notice: 'Notice only' },
+  e1rmDivisor: 30,
+  flagPrefix: 'Short:'
 };
 
 // Deload rules (Deload.gs). A deload week = half the Program sets, weight held, easy effort.

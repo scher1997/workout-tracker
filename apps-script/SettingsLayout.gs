@@ -1,5 +1,5 @@
 /**
- * SettingsLayout.gs — builds the Settings tab: four tables (Actions, Program setup, Preferences, Cardio),
+ * SettingsLayout.gs — builds the Settings tab: five tables (Actions, Program setup, Preferences, Cardio, Short weeks),
  * label in column A, value in column B, sized for a phone. Row numbers live in SETTINGS_ROWS (Config.gs).
  * Idempotent: values are kept. A workbook still on the old single-list layout is moved over once.
  */
@@ -84,6 +84,13 @@ function setupSettings(ss, isNew) {
     cell.setDataValidation(numberRule(CARDIO_SETTINGS[k].min, CARDIO_SETTINGS[k].max));
     if (cell.getValue() === '') cell.setValue(CARDIO_SETTINGS[k].def);
   });
+  // Short weeks: a percentage and a response dropdown; a blank cell gets its default, a choice the user made is never changed.
+  var shortPct = sh.getRange(SETTINGS_ROWS.SHORT_PCT, 2);
+  shortPct.setDataValidation(numberRule(SHORTFALL.pct.min, SHORTFALL.pct.max));
+  if (shortPct.getValue() === '') shortPct.setValue(SHORTFALL.pct.def);
+  var shortResponse = sh.getRange(SETTINGS_ROWS.SHORT_RESPONSE, 2);
+  shortResponse.setDataValidation(listRule([SHORTFALL.responses.adjust, SHORTFALL.responses.notice]));
+  if (shortResponse.getValue() === '') shortResponse.setValue(SHORTFALL.responses.adjust);
   var mesoName = sh.getRange(SETTINGS_ROWS.MESO_NAME, 2);
   if (cleanName(mesoName.getValue()) === '') mesoName.setNumberFormat('@').setValue('Meso 1');
 

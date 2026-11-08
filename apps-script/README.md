@@ -36,7 +36,7 @@ nothing runs. Phone paths never show dialogs; where the menu would ask, they ref
 | Tab | What it is |
 |---|---|
 | **Start Here** | One-page guide for a new user (first-time setup, a training day, Complete Week, phone, adding exercises). Written once by Set up workbook so a copy carries it; Reset for a new user rewrites it. Text is built from `guideLines()` in `Guide.gs`. |
-| **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set), Cardio (how fast cardio builds, see "Cardio" below). Rows live in `SETTINGS_ROWS`; code only uses the names. |
+| **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set), Cardio (how fast cardio builds, see "Cardio" below), Short weeks (what counts as far under the program and what to do about it). Rows live in `SETTINGS_ROWS`; code only uses the names. |
 | **Program** | You edit this: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max (blank rep cells use the Settings defaults). The Exercise column is sized to the longest exercise in the default program (`PROGRAM_EXERCISE_COL`; Set up workbook only widens it). The source of truth for what a week contains. Optional cardio block to the right in columns H:N (see "Cardio"). |
 | **Exercise Map** | Exercise to **Muscle Group** (primary), optional **Secondary** and **Tertiary** muscles (comma lists). No exercise or muscle names live in code: add a row, or a new muscle group, and everything follows. A new workbook starts with the built-in library (below). |
 | **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rep Range and Rep Target are hidden (still in the data; unhide from the column header, Set up workbook hides them again). Script-managed columns are warning-protected. Cardio sessions sit in their day (see "Cardio"). |
@@ -62,6 +62,21 @@ Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "
   session's Target RIR one step easier, the rating spreads to rows with the same Day + muscle, sets never change; still
   sore two weeks running -> "Under-recovered, consider trimming a set". Blank ratings count as neutral. Messages land in
   the **Flags** column.
+
+- **Short weeks** (`Shortfall.gs`; `SHORTFALL` in Config.gs; Settings > SHORT WEEKS). At Complete Week each exercise that is on the
+  normal "hold" path is compared with its own Log row: volume done (Actual Weight x the reps entered) against volume programmed
+  (Rec Weight x Rep Target x Sets). Under **Short: % of program** (default 75) it is *short*: next week's Sessions row gets a
+  `Short: last week 3 reps at 315, programmed 8 at 315` flag and Complete Week's Status line lists it. Because it is volume,
+  275 lb for 11 reps in place of 315 for 10 is not short. Not judged: tendon-maintenance weeks, exercises carried from an
+  earlier week, deload weeks, rows with no weight, no reps or no Rep Target. A blank Rec Weight (week 1, no Start Weight)
+  judges the reps at the weight used.
+  **Short: response** = *Adjust next week* (default) or *Notice only*. Adjust only acts when the average reps were also **under
+  Rep Min** (the weight was too heavy for the range): next week's weight becomes the Epley one-rep-max estimate of what was done
+  (`e1rm = weight x (1 + (reps + Actual RIR) / 30)`), solved for Rep Min reps at next week's target RIR, rounded to 2.5 lb, and
+  Rep Target goes back to Rep Min (315 x 3 with 1 left, Rep Min 8, next RIR 2 -> 267.5 x 8). It never raises the weight. A
+  shortfall inside the range (fewer sets, or reps between Rep Min and the target) is notice only. The script never edits the
+  Program tab; with *Notice only*, ease the Program yourself between weeks. Typing a different Rec Weight in Sessions still
+  volume-matches the Rep Target as before.
 
 ## Deload and mesocycle length
 
@@ -202,7 +217,7 @@ creates missing tabs, headers, dropdowns, number-only validation (so the phone s
 the four Sessions columns and the phone trigger; fills a new Exercise Map from the library and writes the Start Here guide once, seeds an empty Program (first
 program template, else an even split of the map); and migrates older
 layouts in place (single-list or tick-box Settings, the old *Session* tab name, the Log / Archive muscle columns).
-Run it after every push that changes layout. `.claspignore` pushes only `*.gs` and `appsscript.json`.
+Run it after every push that changes layout (a push that adds Settings rows, like SHORT WEEKS, fills them with their defaults and leaves your values alone). `.claspignore` pushes only `*.gs` and `appsscript.json`.
 
 ## Testing
 
@@ -238,6 +253,7 @@ with no backup: use it on a copy of the workbook only.
 | `LogLayout.gs` | Log sheet layout vs the code row (`[Date, ...Sessions, Secondary, Tertiary]`) |
 | `Rollover.gs` | Progression rules, `planNextWeek()` (pure), `completeWeek()`, Rec Weight edit hook |
 | `Feedback.gs` | Pump, tendon, connection and soreness rules |
+| `Shortfall.gs` | A lift far under the program: volume check, notice flag, lowered weight (Epley), short-week settings |
 | `Deload.gs` | Stall detection, deload plan, working-week numbering, `makeDeloadWeek()` |
 | `Archive.gs` | Archive transform, start weights, `startNewMesocycle()` |
 | `MuscleSummary.gs` | Summary pivot, roles from the Exercise Map, `refreshSummarySafe()` |

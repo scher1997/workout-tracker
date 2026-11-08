@@ -92,6 +92,9 @@ function runSheetTests(part) {
       // 8. Pass 4: pump, tendon, connection, soreness (FeedbackTests.gs)
       feedbackSheetTests(ss, check, helpers);
       lap('feedback');
+      // 8b. A lift far under the program: notice and lowered weight (ShortfallTests.gs)
+      shortfallSheetTests(ss, check, helpers);
+      lap('shortfall');
       // 9. Pass 5: stall recommendation and deload weeks (DeloadTests.gs)
       deloadSheetTests(ss, check, helpers);
       lap('deload');
