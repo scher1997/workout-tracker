@@ -69,17 +69,23 @@ var EXERCISE_LIBRARY_LOWER = [
   ['Sumo Deadlift', 'Glutes', 'Spinal Extension', 'Adductors, Quads, Hamstrings'],
   ['Dumbbell Curtsy Lunge', 'Glutes', 'Quads', 'Adductors'],
   ['High-Box Dumbbell Step-Up', 'Glutes', 'Quads', ''],
+  ['B-Stance Smith Machine Hip Thrust', 'Glutes', 'Hamstrings', 'Adductors'],
+  ['Cable Hip Airplane', 'Glutes', 'Adductors', ''],
+  ['Kettlebell Hip Airplane', 'Glutes', 'Adductors', ''],
 
   // Adductors
   ['Hip Adduction Machine', 'Adductors', '', ''],
   ['Single-Leg Hip Adduction Machine', 'Adductors', '', ''],
   ['Cable Hip Adduction', 'Adductors', '', ''],
+  ['Copenhagen Raise', 'Adductors', 'Abs', ''],
+  ['Weighted Copenhagen Raise', 'Adductors', 'Abs', ''],
 
   // Calves (gastrocnemius and soleus)
   ['Standing Calf Raise', 'Calves', '', ''],
   ['Barbell Standing Calf Raise', 'Calves', '', ''],
   ['Smith Machine Calf Raise', 'Calves', '', ''],
   ['Seated Calf Raise', 'Calves', '', ''],
+  ['Seated Calf Machine', 'Calves', '', ''],
   ['Leg Press Calf Raise', 'Calves', '', ''],
   ['Hack Squat Calf Raise', 'Calves', '', ''],
   ['Donkey Calf Raise', 'Calves', '', ''],
@@ -93,6 +99,7 @@ var EXERCISE_LIBRARY_LOWER = [
   ['Decline Cable Crunch', 'Abs', 'Spinal Flexion', ''],
   ['Machine Crunch', 'Abs', 'Spinal Flexion', ''],
   ['Weighted Decline Crunch', 'Abs', 'Spinal Flexion', ''],
+  ['GHD Reverse Crunch', 'Abs', 'Spinal Flexion', ''],
 
   // Spinal Extension
   ['GHD Back Extension (Pad High)', 'Spinal Extension', 'Glutes', 'Hamstrings'],
@@ -101,6 +108,7 @@ var EXERCISE_LIBRARY_LOWER = [
   ['Weighted 45-Degree Hyperextension (Spine Focus)', 'Spinal Extension', 'Glutes', 'Hamstrings'],
   ['Machine Back Extension', 'Spinal Extension', 'Glutes', 'Hamstrings'],
   ['Seated Barbell Good Morning', 'Spinal Extension', 'Glutes', 'Hamstrings'],
+  ['Barbell Jefferson Curl', 'Spinal Extension', 'Spinal Flexion', ''],
 
   // Spinal Flexion (flexion-specific drills)
   ['Weighted GHD Sit-Up', 'Spinal Flexion', 'Abs', ''],
@@ -115,6 +123,7 @@ var EXERCISE_LIBRARY_LOWER = [
   ['Weighted 45-Degree Hyperextension Side Bend', 'Spinal Side Bend', 'Abs', 'Glutes'],
   ['Dumbbell Side Bend', 'Spinal Side Bend', 'Abs', 'Forearms'],
   ['Cable Side Bend', 'Spinal Side Bend', 'Abs', ''],
+  ['Smith Machine Side Bend', 'Spinal Side Bend', 'Forearms', ''],
   ['Farmer\'s Carry', 'Spinal Side Bend', 'Forearms', 'Traps, Abs, Glutes'],
   ['Suitcase Carry', 'Spinal Side Bend', 'Forearms', 'Abs, Traps, Glutes'],
 

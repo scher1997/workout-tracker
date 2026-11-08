@@ -16,6 +16,9 @@ var TABS = {
 };
 
 var PROGRAM_HEADERS = ['Day', 'Exercise', 'Sets', 'Start Weight', 'Rep Min', 'Rep Max'];
+// Program Exercise column (B): sized from the longest exercise name in the default program (ProgramTemplates.gs):
+// characters x pxPerChar + padding. Set up workbook only ever widens it.
+var PROGRAM_EXERCISE_COL = { col: 2, pxPerChar: 7, padding: 16 };
 
 // Cardio (Cardio.gs): an optional block on the Program tab, columns H:N (G stays blank), one row per cardio session.
 // Whole minutes and whole RPE. Goal Min / Goal RPE are where progression stops; blank = hold. PROGRAM_HEADERS stays six

@@ -45,6 +45,7 @@ function setupWorkbook() {
   setupSettings(ss, fresh[TABS.SETTINGS]);
   setupHeaderTab(ss, TABS.PROGRAM, PROGRAM_HEADERS);
   setupCardioProgramHeaders(ss);   // optional cardio block, Program H:N
+  setupProgramColumns(ss);   // Exercise column wide enough for the longest exercise in the default program
   setupHeaderTab(ss, TABS.MAP, MAP_HEADERS);
   setupHeaderTab(ss, TABS.SESSION, SESSION_HEADERS);
   ss.getSheetByName(TABS.SESSION).setColumnWidth(SESSION_COLS.FLAGS, 320);

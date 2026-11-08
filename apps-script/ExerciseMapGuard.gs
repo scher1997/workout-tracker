@@ -107,9 +107,12 @@ function setupMapGuard(ss) {
 function setupMuscleList(ss) {
   var sh = ss.getSheetByName(TABS.MAP), L = MAP_MUSCLE_LIST;
   sh.setColumnWidth(L.col, L.width);
-  sh.getRange(2, 2, MAP_LAST_ROW - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation()
-    .requireValueInRange(sh.getRange(2, L.col, L.rows - 1, 1), true).setAllowInvalid(true)
-    .setHelpText('Pick a muscle group, or type a new one. Spell it the same way every time.').build());
+  var pick = function (col, help) {   // Muscle Group (B) and Secondary Muscles (C) share the list; Tertiary (D) stays free text
+    sh.getRange(2, col, MAP_LAST_ROW - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInRange(sh.getRange(2, L.col, L.rows - 1, 1), true).setAllowInvalid(true).setHelpText(help).build());
+  };
+  pick(2, 'Pick a muscle group, or type a new one. Spell it the same way every time.');
+  pick(3, 'Pick one secondary muscle, or type a new one. Spell it the same way every time.');
   sh.getRange(1, L.col).setValue(L.header).setFontWeight('bold').setBackground('#e8eaed');
   sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function (p) { p.remove(); });
   sh.getRange(1, L.col, L.rows, 1).protect().setDescription('Script-managed').setWarningOnly(true);

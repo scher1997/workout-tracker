@@ -37,7 +37,7 @@ nothing runs. Phone paths never show dialogs; where the menu would ask, they ref
 |---|---|
 | **Start Here** | One-page guide for a new user (first-time setup, a training day, Complete Week, phone, adding exercises). Written once by Set up workbook so a copy carries it; Reset for a new user rewrites it. Text is built from `guideLines()` in `Guide.gs`. |
 | **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set), Cardio (how fast cardio builds, see "Cardio" below). Rows live in `SETTINGS_ROWS`; code only uses the names. |
-| **Program** | You edit this: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max (blank rep cells use the Settings defaults). The source of truth for what a week contains. Optional cardio block to the right in columns H:N (see "Cardio"). |
+| **Program** | You edit this: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max (blank rep cells use the Settings defaults). The Exercise column is sized to the longest exercise in the default program (`PROGRAM_EXERCISE_COL`; Set up workbook only widens it). The source of truth for what a week contains. Optional cardio block to the right in columns H:N (see "Cardio"). |
 | **Exercise Map** | Exercise to **Muscle Group** (primary), optional **Secondary** and **Tertiary** muscles (comma lists). No exercise or muscle names live in code: add a row, or a new muscle group, and everything follows. A new workbook starts with the built-in library (below). |
 | **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rep Range and Rep Target are hidden (still in the data; unhide from the column header, Set up workbook hides them again). Script-managed columns are warning-protected. Cardio sessions sit in their day (see "Cardio"). |
 | **Log** | One row per logged exercise: Date, Week, Day, Exercise, Primary / Secondary / Tertiary muscle, then the Sessions columns. Secondary / tertiary are copied from the map when logged. |
@@ -112,9 +112,9 @@ Flags. Notes and the raw S1-S5 reps stay out.
 
 ## Exercise library and programs
 
-- **Workout > Load exercise library** puts about 225 hypertrophy exercises into the Exercise Map. Names are equipment first
+- **Workout > Load exercise library** puts about 240 hypertrophy exercises into the Exercise Map. Names are equipment first
   (`Barbell`, `Dumbbell`, `Smith Machine Bulgarian Split Squat` are three different rows). No bodyweight-only movements; the GHD /
-  45-degree hyperextension / side-bend family is the deliberate exception. The data is in `ExerciseLibraryUpper.gs` and
+  45-degree hyperextension / side-bend family, Copenhagen raises, pullups and dips are the deliberate exceptions. The data is in `ExerciseLibraryUpper.gs` and
   `ExerciseLibraryLower.gs`.
 - **Muscle groups (20), in Muscle Summary order:** Chest, Lats, Upper Back, Traps, Front Delts, Side Delts, Rear Delts, Biceps,
   Triceps, Forearms, Quads, Hamstrings, Glutes (hip abduction too), Adductors, Calves, Abs, then the spine groups **Spinal
@@ -127,12 +127,11 @@ Flags. Notes and the raw S1-S5 reps stay out.
   (names not in the library) after it. A same-name row takes the library's muscles. Nothing is deleted; it asks first when the tab
   already has rows, and a second load changes nothing. Muscle Summary lists every primary in map order first, then muscles that
   are only ever secondary / tertiary, which keeps the spine groups at the bottom.
-- **Workout > Load program: Upper/Lower 4-day** replaces Program with a 4-day split (Mon Upper A, Tue Lower A, Thu Upper B, Fri
-  Lower B; 8 exercises a day) and builds Sessions for the current week. If the Map lacks any of its exercises, the library loads
-  first. Rows come in **superset pairs** (1+2, 3+4, ...): antagonists where one exists (chest/back, biceps/triceps,
-  quads/hamstrings, hip abduction/adduction, spinal extension/flexion), otherwise muscles that don't compete. There is no
-  Superset column; the order carries it. **Start Weight is blank**: type the weight you use in Actual Weight in week 1 and the
-  rules take it from there. The template also brings its **cardio block** (Wed stairclimber 4x4, Sat incline walk, Sun hike):
+- **Workout > Load program: Upper/Lower 4-day** replaces Program with a 4-day split (Mon Lower A, Tue Upper A, Thu Lower B, Fri
+  Upper B; 8 exercises a day, 10 on Friday) and builds Sessions for the current week. If the Map lacks any of its exercises, the library loads
+  first. Rows come in **superset pairs** (1+2, 3+4, ...): two muscles that don't compete. There is no Superset column; the
+  order carries it. Each row carries its **Start Weight** (the template's rows are `[Exercise, Sets, Start Weight, Rep Min,
+  Rep Max]`); a blank one means: type the weight you use in Actual Weight in week 1 and the rules take it from there. The template also brings its **cardio block** (Wed stairclimber 4x4, Sat incline walk, Sun hike):
   loading or resetting replaces the cardio block along with the lifts.
 - More programs: add an entry to `PROGRAM_TEMPLATES` in `ProgramTemplates.gs` (a test checks that every exercise exists in the
   library and that upper days stay upper). A menu item per program is one line in `Setup.gs`. Both loaders are menu-only
@@ -147,7 +146,7 @@ Flags. Notes and the raw S1-S5 reps stay out.
   skips that rule, so a duplicate that gets in turns red and Status names it and its rows, on a Map edit and when Sessions are
   built. The first row is the one lookups use only by accident; delete or rename the other.
 - **Muscle spelling.** The Muscle Group column has a dropdown of the groups in use (a list the script keeps in column F of the
-  Exercise Map; warn-only, so a new group can still be typed). Secondary / Tertiary cells are free text. After a Map edit, a
+  Exercise Map; warn-only, so a new group can still be typed). The Secondary Muscles column has the same dropdown (also warn-only; one muscle per cell); Tertiary cells stay free text. After a Map edit, a
   muscle used by one exercise that is within two letters of a name used by three or more (Tricep vs Triceps, Quad vs Quads) is
   named in Status as a likely typo. A real new group far from every existing name is never flagged.
 - **Partial credit for helper muscles:** tick **Count secondary muscles** / **Count tertiary muscles** in Settings > Preferences

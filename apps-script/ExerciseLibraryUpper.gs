@@ -24,6 +24,8 @@ var EXERCISE_LIBRARY_UPPER = [
   ['Pec Deck Fly', 'Chest', 'Front Delts', ''],
   ['Dumbbell Fly', 'Chest', 'Front Delts', ''],
   ['Incline Dumbbell Fly', 'Chest', 'Front Delts', ''],
+  ['Dip (Chest Focused)', 'Chest', 'Triceps', ''],
+  ['Weighted Dip (Chest Focused)', 'Chest', 'Triceps', ''],
 
   // Lats
   ['Wide-Grip Lat Pulldown', 'Lats', 'Biceps', 'Upper Back'],
@@ -40,6 +42,9 @@ var EXERCISE_LIBRARY_UPPER = [
   ['Single-Arm Dumbbell Row', 'Lats', 'Upper Back', 'Biceps, Rear Delts'],
   ['Single-Arm Cable Row', 'Lats', 'Upper Back', 'Biceps'],
   ['Underhand Barbell Row', 'Lats', 'Upper Back', 'Biceps, Spinal Extension'],
+  ['Incline Dumbbell Row', 'Lats', 'Upper Back', ''],
+  ['Pullup', 'Lats', '', ''],
+  ['Weighted Pullup', 'Lats', '', ''],
 
   // Upper Back (rhomboids, mid and lower traps)
   ['Chest-Supported T-Bar Row', 'Upper Back', 'Lats', 'Rear Delts, Biceps'],
@@ -139,6 +144,8 @@ var EXERCISE_LIBRARY_UPPER = [
   ['Machine Triceps Extension', 'Triceps', '', ''],
   ['Cable Triceps Kickback', 'Triceps', '', ''],
   ['Dumbbell Triceps Kickback', 'Triceps', '', ''],
+  ['Dip (Tricep Focused)', 'Triceps', 'Chest', ''],
+  ['Weighted Dip (Tricep Focused)', 'Triceps', 'Chest', ''],
 
   // Forearms
   ['Barbell Wrist Curl', 'Forearms', '', ''],
