@@ -1,0 +1,67 @@
+# Session handoff (written 2026-11-08)
+
+Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edit). This file is the state and the gotchas.
+
+## Where things stand
+- Everything up to `afee758` is committed and pushed (origin/main). Tests: pure 422, mock 227.
+- In-Sheet on the **original** workbook: part 1 = 133/133, part 2 = 77/77 (run on `d1c477f`; `afee758` only moves one
+  template row, so the counts are unchanged and it was not re-run in the Sheet). The original's data was read back afterwards
+  and was intact.
+
+## The two workbooks
+| | Original "Workout Tracker" | "Workout Tracker - Shaw Test" (the copy the user logs in) |
+|---|---|---|
+| Sheet ID | `1rmzgSCSz5xGKeZy-M0tlZAuM6QBVflYV5w5ObWhLLcE` | `101RE9-KIIaDa6nAVc0TEIj7ZVoZFV2FTPhUbulaEOjQ` |
+| Script ID | in `.clasp.json` | `1K76Q1datip6Z6KpC8buIvbnmIkD1dP0ZXTiLs5Hll5ii2b1iQACOR4z1` |
+| Push (user runs it with `!`) | `clasp push --force` | `clasp push --force -P .clasp-shaw.json` |
+| Program | still the OLD Upper/Lower template (blank Start Weights) | the user's own 34-row program, Jefferson curl on Friday (their data) |
+| Log / Sessions | 16 Log rows from 2026-11-03, week 1 built | 32 Log rows (week 1, 2026-11-07), week 2 built and in progress |
+
+- `.clasp-shaw.json` is an untracked local file (never commit it). `.clasp.json` is tracked.
+- Both workbooks run the code up to `d1c477f`. `afee758` (Jefferson curl moves to Tuesday in the default template) only matters
+  for Workout > Load program and Reset, so neither needs a push for it.
+- The Sheets connector was used read-only. Write to a user's Sheet only on an explicit request, and read it back.
+- After a push: Workout > Set up workbook; for new Start Here text, clear cell A1 on that tab first. Sheet tests 1 of 2 and
+  2 of 2 only on the original (they overwrite and restore Program, Log, Settings, ...).
+
+## Built on 2026-11-08
+- Default Upper/Lower program = the user's own (Mon lower, Tue upper, Thu lower, Fri upper; 34 rows with their Start Weights;
+  Jefferson curl last on Tuesday). The cardio array is untouched.
+- Program tab: the Exercise column is sized from the longest default exercise (`PROGRAM_EXERCISE_COL`, `setupProgramColumns`;
+  only ever widens).
+- Exercise Map: Secondary Muscles has the same warn-only dropdown as Muscle Group (Tertiary stays free text). 16 new library
+  exercises (pullup, dips, Copenhagen raises, hip airplanes, B-stance hip thrust, Jefferson curl, ...). The bodyweight-only rule
+  and its test are gone.
+- **Short weeks** (`Shortfall.gs`, `ShortfallTests.gs`; Settings section SHORT WEEKS, rows 26-28): volume done vs volume
+  programmed per Log row; under "Short: % of program" (75) it is short. Always: a `Short:` Flags note on next week's row and a
+  line in Complete Week's Status. With "Short: response" = Adjust next week (default), a short lift whose average reps were also
+  under Rep Min gets a lower weight (Epley e1RM from weight, reps and logged RIR, solved for Rep Min reps at next week's target
+  RIR, rounded to 2.5, never raised) and Rep Target back at Rep Min. Notice only changes nothing. Program is never edited.
+  README section "Progression and feedback rules" has the full description.
+- "Load exercise library" merges repeated names into one row (the lowest of the user's own rows wins; library rows win their names).
+- Start Here text updated (short weeks, Start Weight and Secondary dropdown wording).
+
+## Gotchas learned
+- The real Sheet **enforces the Exercise Map duplicate-name rule on script writes too**; the error ("That exercise is already in
+  the Exercise Map.") appears at the next read, so the stack points at `readMapBody`. The mock does not evaluate custom-formula
+  validation, so it cannot catch this. The pasted-duplicate sheet test clears the rule on column A for that write, then calls
+  `setupMapGuard`.
+- In-Sheet tests used to assume the default Settings (ladder 3,2,1,0, reps 8-12). `runSheetTests` now sets them itself (the backup
+  puts the user's back) and the mock runner uses custom Settings (3,3,2,2,1,1,0 and 4-15) so tests stay Settings-independent.
+  An unexpected error in a sheet-test run now logs the first stack lines.
+- A sheet-test run restores Settings including the Status cell, so Status shows an old message afterwards. Harmless.
+- A write hook in this setup restricts writes to the workspace, Documents/coding and the Obsidian vault. It blocked the plan-mode
+  plan file and the Claude memory folder, which is why this handoff lives here.
+- clasp 3.4.1 supports `-P <config file>` to push to a second project from the same code.
+
+## Remaining ideas (none blocking)
+1. Cardio Pass 2 (progression, soreness/tendon, deload for cardio), then Pass 3 (Wed to Thu interference rule). Details are in
+   the cardio plan (`C:\Users\xc_ma\.claude\plans\let-s-look-at-the-wild-cloud.md`, outside the repo) and `apps-script/README.md`
+   "Cardio". The user also asked to review the overall lifting rules (trimming sets, adding reps); Short weeks is the first step.
+   Ask what else they want changed before touching more.
+2. iPhone checks still owed by the user (`docs/iphone-test-checklist.md`; also: one Tendon tap finishes a cardio row, the new
+   Settings rows).
+3. The original workbook still holds the old program; the user may run "Load program: Upper/Lower 4-day" there (replaces Program
+   and Sessions, asks first). The 11-03 Log rows question in the original was never answered.
+4. First real use of Short weeks is the Shaw copy's week-2 Complete Week: ask how it behaved.
+5. Never commit `data/`, `.claude/`, `Example_Prompt_Generated.txt`, `.clasp-shaw.json`.
