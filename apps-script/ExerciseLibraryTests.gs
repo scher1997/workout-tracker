@@ -175,9 +175,16 @@ function exerciseLibrarySheetTests(ss, check, helpers) {
       [!!dv && String(dv.getCriteriaType()), !!dv && dv.getAllowInvalid(), !!dv && String(dv.getCriteriaValues()[0]).indexOf('SUMPRODUCT') > -1, !!dvLast],
       ['CUSTOM_FORMULA', false, true, true]);
     check('duplicate guard: one red-tint rule on column A', [cf.length, cf.length === 1 && String(cf[0].getBooleanCondition().getCriteriaType())], [1, 'CUSTOM_FORMULA']);
-    map.getRange(after.length + 2, 1, 1, MAP_HEADERS.length).setValues([['barbell  CURL', 'Biceps', '', '']]);   // a paste skips the rule
+    // A real paste skips the rule, but the real Sheet also rejects a script write that breaks it (the error shows up at the next read),
+    // so take the rule off column A for this one write, as a paste would, and put it back right after.
+    map.getRange(2, 1, MAP_LAST_ROW - 1, 1).clearDataValidations();
+    map.getRange(after.length + 2, 1, 1, MAP_HEADERS.length).setValues([['barbell  CURL', 'Biceps', '', '']]);
+    SpreadsheetApp.flush();
+    setupMapGuard(ss);
     onSettingsEdit({ range: map.getRange(after.length + 2, 1) });
     check('duplicate guard: a pasted duplicate is named in Status with its rows', statusOf().indexOf('Duplicate in Exercise Map: "Barbell Curl" (rows') > -1, true);
+    check('duplicate guard: the rule is back on column A after the paste',
+      [String(map.getRange(2, 1).getDataValidation().getCriteriaType()), map.getConditionalFormatRules().length], ['CUSTOM_FORMULA', 1]);
 
     // Muscle spelling: Muscle Group has a warn-only dropdown fed by the list in column F; a typo'd muscle is named in Status
     var dvMuscle = map.getRange(2, 2).getDataValidation();
