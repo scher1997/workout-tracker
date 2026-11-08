@@ -20,7 +20,8 @@ var PROGRAM_TEMPLATES = [
         ['Machine Chest Press', 3, 160, 4, 8], ['Machine Lat Pulldown', 3, 175, 4, 10],
         ['Machine High Row', 2, 275, 8, 12], ['Pec Deck Fly', 2, 145, 8, 12],
         ['EZ-Bar Preacher Curl', 3, 50, 6, 12], ['Overhead Dumbbell Triceps Extension', 3, 30, 6, 12],
-        ['Cable Crunch', 3, 90, 10, 15], ['Cable Lateral Raise', 3, 17.5, 6, 10]
+        ['Cable Crunch', 3, 90, 10, 15], ['Cable Lateral Raise', 3, 17.5, 6, 10],
+        ['Barbell Jefferson Curl', 3, 45, 7, 15]
       ] },
       { day: 'Thu', focus: 'lower', rows: [   // Lower B
         ['GHD Reverse Crunch', 2, 185, 6, 12], ['GHD Side Bend', 2, 185, 6, 12],
@@ -29,7 +30,7 @@ var PROGRAM_TEMPLATES = [
         ['Seated Calf Machine', 3, 185, 10, 20], ['Kettlebell Hip Airplane', 3, 45, 6, 12]
       ] },
       { day: 'Fri', focus: 'upper', rows: [   // Upper B
-        ['Barbell Jefferson Curl', 3, 45, 7, 15], ['Incline Dumbbell Press', 3, 60, 8, 12],
+        ['Incline Dumbbell Press', 3, 60, 8, 12],
         ['Incline Dumbbell Row', 3, 60, 8, 15], ['Machine Lateral Raise', 3, 115, 6, 10],
         ['Pullup', 3, 185, 8, 12], ['Dip (Tricep Focused)', 3, 185, 10, 20],
         ['Incline Dumbbell Curl', 3, 30, 6, 10], ['Triceps Bar Pushdown', 3, 55, 8, 12],

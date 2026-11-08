@@ -110,9 +110,9 @@ function runExerciseLibraryTests() {
   check('template: Program rows have six cells and a numeric Start Weight (Day, Exercise, Sets, Start Weight, Rep Min, Rep Max)',
     [progRows.every(function (r) { return r.length === PROGRAM_HEADERS.length && typeof r[3] === 'number' && r[3] > 0; }), progRows[0], progRows.length],
     [true, ['Mon', 'Leg Extension', 4, 165, 4, 10], 34]);
-  check('template: days in order Mon Tue Thu Fri, Friday starts with the Jefferson curl',
-    [tpl.days.map(function (d) { return d.day + ':' + d.rows.length; }), tpl.days[3].rows[0][0]],
-    [['Mon:8', 'Tue:8', 'Thu:8', 'Fri:10'], 'Barbell Jefferson Curl']);
+  check('template: days in order Mon Tue Thu Fri, Tuesday ends with the Jefferson curl',
+    [tpl.days.map(function (d) { return d.day + ':' + d.rows.length; }), tpl.days[1].rows[tpl.days[1].rows.length - 1][0]],
+    [['Mon:8', 'Tue:9', 'Thu:8', 'Fri:9'], 'Barbell Jefferson Curl']);
   check('program column: the Exercise column is sized from the longest default exercise (38 characters)',
     [longestTemplateExercise(), programExerciseWidth()], [38, 38 * PROGRAM_EXERCISE_COL.pxPerChar + PROGRAM_EXERCISE_COL.padding]);
   check('template: every exercise is in the library', templateMissingExercises(tpl, lib.map(function (r) { return r[0]; })), []);
@@ -126,9 +126,9 @@ function runExerciseLibraryTests() {
   var primaryOf = function (name) { return roleOf(name).primary; };
   var lowerSet = LIBRARY_MUSCLES.lower.concat(LIBRARY_MUSCLES.spine);
   var upperSet = LIBRARY_MUSCLES.upper.concat(['Abs'], LIBRARY_MUSCLES.spine);   // an upper day may also carry core and spine work
-  check('template: 8 to 10 exercises a day (an even number), in pairs whose two muscles differ',
+  check('template: 8 to 10 exercises a day, in pairs whose two muscles differ (an odd day ends on a single)',
     tpl.days.map(function (d) {
-      var ok = d.rows.length >= 8 && d.rows.length <= 10 && d.rows.length % 2 === 0;
+      var ok = d.rows.length >= 8 && d.rows.length <= 10;
       for (var i = 0; i + 1 < d.rows.length; i += 2) if (primaryOf(d.rows[i][0]) === primaryOf(d.rows[i + 1][0])) ok = false;
       return ok;
     }), [true, true, true, true]);

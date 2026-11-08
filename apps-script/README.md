@@ -143,7 +143,7 @@ Flags. Notes and the raw S1-S5 reps stay out.
   already has rows, and a second load changes nothing. Muscle Summary lists every primary in map order first, then muscles that
   are only ever secondary / tertiary, which keeps the spine groups at the bottom.
 - **Workout > Load program: Upper/Lower 4-day** replaces Program with a 4-day split (Mon Lower A, Tue Upper A, Thu Lower B, Fri
-  Upper B; 8 exercises a day, 10 on Friday) and builds Sessions for the current week. If the Map lacks any of its exercises, the library loads
+  Upper B; 8 exercises on Mon and Thu, 9 on Tue and Fri) and builds Sessions for the current week. If the Map lacks any of its exercises, the library loads
   first. Rows come in **superset pairs** (1+2, 3+4, ...): two muscles that don't compete. There is no Superset column; the
   order carries it. Each row carries its **Start Weight** (the template's rows are `[Exercise, Sets, Start Weight, Rep Min,
   Rep Max]`); a blank one means: type the weight you use in Actual Weight in week 1 and the rules take it from there. The template also brings its **cardio block** (Wed stairclimber 4x4, Sat incline walk, Sun hike):
