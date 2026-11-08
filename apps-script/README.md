@@ -113,9 +113,9 @@ Flags. Notes and the raw S1-S5 reps stay out.
 ## Exercise library and programs
 
 - **Workout > Load exercise library** puts about 240 hypertrophy exercises into the Exercise Map. Names are equipment first
-  (`Barbell`, `Dumbbell`, `Smith Machine Bulgarian Split Squat` are three different rows). No bodyweight-only movements; the GHD /
-  45-degree hyperextension / side-bend family, Copenhagen raises, pullups and dips are the deliberate exceptions. The data is in `ExerciseLibraryUpper.gs` and
-  `ExerciseLibraryLower.gs`.
+  (`Barbell`, `Dumbbell`, `Smith Machine Bulgarian Split Squat` are three different rows). Bodyweight movements are allowed (pullups, dips, the GHD /
+  45-degree hyperextension / side-bend family, Copenhagen raises); no rule or test excludes them. The data is in
+  `ExerciseLibraryUpper.gs` and `ExerciseLibraryLower.gs`.
 - **Muscle groups (20), in Muscle Summary order:** Chest, Lats, Upper Back, Traps, Front Delts, Side Delts, Rear Delts, Biceps,
   Triceps, Forearms, Quads, Hamstrings, Glutes (hip abduction too), Adductors, Calves, Abs, then the spine groups **Spinal
   Extension, Spinal Flexion, Spinal Side Bend, Spinal Rotation** (lower-back work, not hypertrophy volume). Hinges (RDL, deadlift,

@@ -36,10 +36,6 @@ function runExerciseLibraryTests() {
   check('library: every muscle group has at least 3 exercises', allMuscles.filter(function (m) { return !(counts[m] >= 3); }), []);
   var built = buildMuscleRoles(lib);
   check('library: Muscle Summary order = the muscle list, spine groups last', built.muscles, allMuscles);
-  var banned = /push-?up|pull-?up|chin-?up|plank|ab wheel|rollout|bodyweight|burpee|mountain climber|jump|\bdip\b|sit-?up|hanging|inverted/i;
-  var askedFor = ['Pullup', 'Dip (Chest Focused)', 'Dip (Tricep Focused)'];   // added at the user's request (their weighted versions are allowed anyway)
-  check('library: no bodyweight-only movements (dips and sit-ups only as Machine / Weighted; the three the user asked for are allowed)',
-    lib.filter(function (r) { return banned.test(r[0]) && !/\b(machine|weighted)\b/i.test(r[0]) && askedFor.indexOf(r[0]) < 0; }).map(function (r) { return r[0]; }), []);
   var addedRows = {
     'Seated Calf Machine': ['Calves', '', ''], 'Cable Hip Airplane': ['Glutes', 'Adductors', ''],
     'Copenhagen Raise': ['Adductors', 'Abs', ''], 'Weighted Copenhagen Raise': ['Adductors', 'Abs', ''],

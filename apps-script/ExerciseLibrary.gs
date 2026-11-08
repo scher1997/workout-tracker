@@ -4,8 +4,7 @@
  * Everything above "Sheet side" is pure (no SpreadsheetApp) so it runs under Node tests.
  *
  * Naming: equipment first, so variants stay distinct (Barbell / Dumbbell / Smith Machine Bulgarian Split Squat).
- * Hypertrophy focus: no bodyweight-only movements (push-ups, pull-ups, planks, ...). The GHD / hyperextension / side-bend
- * family is the one deliberate exception.
+ * Bodyweight movements are allowed; nothing checks for them. Add the ones you use to the Exercise Map.
  */
 
 // Primary muscles in the order they first appear in the library; the spine groups come last.
