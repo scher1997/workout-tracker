@@ -1,12 +1,10 @@
-# Session handoff (written 2026-11-08)
+# Session handoff (written 2026-11-08, updated 2026-12-02)
 
 Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edit). This file is the state and the gotchas.
 
 ## Where things stand
-- Everything up to `afee758` is committed and pushed (origin/main). Tests: pure 422, mock 227.
-- In-Sheet on the **original** workbook: part 1 = 133/133, part 2 = 77/77 (run on `d1c477f`; `afee758` only moves one
-  template row, so the counts are unchanged and it was not re-run in the Sheet). The original's data was read back afterwards
-  and was intact.
+- Everything up to `69078aa` is committed and pushed (origin/main), and clasp-pushed to both workbooks (Set up workbook run).
+- Tests: pure 451, mock 232; in-Sheet on the **original** workbook: part 1 = 132/132, part 2 = 83/83 (2026-12-02).
 
 ## The two workbooks
 | | Original "Workout Tracker" | "Workout Tracker - Shaw Test" (the copy the user logs in) |
@@ -24,7 +22,7 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - After a push: Workout > Set up workbook; for new Start Here text, clear cell A1 on that tab first. Sheet tests 1 of 2 and
   2 of 2 only on the original (they overwrite and restore Program, Log, Settings, ...).
 
-## Built on 2026-12-02 (usage fixes; committed locally, not pushed)
+## Built on 2026-12-02 (usage fixes, RIR-gap rule, root README; all pushed)
 - Program has no weight column any more: Day, Exercise, Sets, Rep Min, Rep Max. Set up workbook converts an old tab once
   (`migrateProgramStartWeight`, Setup.gs: D dropped, Rep Min/Max move left, cardio H:N untouched). The Shaw copy's typed
   Start Weights are dropped by that (harmless: it is past week 1). Templates lost their weights too.
@@ -74,14 +72,33 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
   plan file and the Claude memory folder, which is why this handoff lives here.
 - clasp 3.4.1 supports `-P <config file>` to push to a second project from the same code.
 
-## Remaining ideas (none blocking)
-1. Cardio Pass 2 (progression, soreness/tendon, deload for cardio), then Pass 3 (Wed to Thu interference rule). Details are in
-   the cardio plan (`C:\Users\xc_ma\.claude\plans\let-s-look-at-the-wild-cloud.md`, outside the repo) and `apps-script/README.md`
-   "Cardio". The user also asked to review the overall lifting rules (trimming sets, adding reps); Short weeks is the first step.
-   Ask what else they want changed before touching more.
-2. iPhone checks still owed by the user (`docs/iphone-test-checklist.md`; also: one Tendon tap finishes a cardio row, the new
-   Settings rows).
-3. The original workbook still holds the old program; the user may run "Load program: Upper/Lower 4-day" there (replaces Program
-   and Sessions, asks first). The 11-03 Log rows question in the original was never answered.
-4. First real use of Short weeks is the Shaw copy's week-2 Complete Week: ask how it behaved.
-5. Never commit `data/`, `.claude/`, `Example_Prompt_Generated.txt`, `.clasp-shaw.json`.
+## Open work (recap 2026-12-02)
+Start a session from `projects/04-workout-tracker` (the project memory loads from there), e.g. "pick up the Rep Max guess".
+
+**Next session**
+1. **Better guess when a lift reaches Rep Max.** Today: +2.5 lb (or 5%) and back to Rep Min, and the effort drops too much.
+   Idea: estimate e1RM from the top set (Epley, as `reducedWeight` in Shortfall.gs) and pick the weight for a mid-range rep
+   target at next week's RIR. Compare options on the real Log before choosing. `docs/aspirations.md`.
+
+**Feedback from real use (user collects, then review)**
+2. **Hiding Rec Weight.** After a few weeks: show the recommended weight again? Should a lighter-than-recommended weight
+   volume-match the Rep Target? `docs/aspirations.md` "Revisit: hiding Rec Weight".
+3. **How the RIR-gap rule feels.** 1 under -> reps held, 2+ under -> one fewer; thresholds are single numbers in
+   `PROGRESSION` (Config.gs).
+4. **Short weeks.** First real use was the Shaw copy's week-2 Complete Week: ask how it behaved.
+
+**Bigger features**
+5. **Cardio progression.** Pass 2: minutes / RPE build toward the goals, tendon / soreness / deload rules for cardio.
+   Pass 3: a hard Wednesday cardio session eases Thursday's leg work. Plan: `C:\Users\xc_ma\.claude\plans\let-s-look-at-the-wild-cloud.md`
+   (outside the repo) and `apps-script/README.md` "Cardio".
+6. **Set-trimming rules.** The user asked to review when the tracker cuts sets (e.g. "still sore" two weeks running). The
+   RIR rule covered the rep side; set trimming is undecided and ties into Pass 3. Ask what they want before changing it.
+7. **Library of saved programs.** Not designed yet (`docs/aspirations.md`).
+
+**Housekeeping (when convenient)**
+8. **iPhone checklist** (`docs/iphone-test-checklist.md`), plus: one Tendon tap finishes a cardio row; the new Settings rows.
+9. **Original workbook:** still on the old program (the user may run "Load program: Upper/Lower 4-day" there); the 11-03 Log
+   rows question was never answered.
+10. **Speed:** Complete Week has never been timed; the in-Sheet tests could fit in one run again. Only if either bothers the user.
+
+Never commit `data/`, `.claude/`, `Example_Prompt_Generated.txt`, `.clasp-shaw.json`.
