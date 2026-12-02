@@ -38,7 +38,11 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - Muscle Summary A1 = "Week".
 - Tests: pure 435, mock 231 (part 1 149, part 2 99); new `UsageFixTests.gs`. Sheet fixtures still write six-column
   rows; the harness (`writeProgram` in SheetTests.gs) drops D and builds week 1 with it as an override.
-- Open: the RIR-driven progression rule and the Rep Max weight/rep guess, both in `docs/aspirations.md`.
+- RIR-gap rule (second commit, same day): gap = Target RIR - Actual RIR decides the rep change before pump (`rirGap`,
+  `rirRepChange`, `rirFlag` in Rollover.gs; thresholds in PROGRESSION). 1 under -> reps held, 2+ under -> one fewer, no weight
+  raise at Rep Max unless on target; 2+ easier -> +2. Flags `RIR: N under target...` + a Status line. Tests: EffortTests.gs;
+  pure 451, mock 232. Root README.md added for GitHub. Start Here text changed: clear Start Here A1, then Set up workbook.
+- Open: the Rep Max weight/rep guess (`docs/aspirations.md`).
 
 ## Built on 2026-11-08
 - Default Upper/Lower program = the user's own (Mon lower, Tue upper, Thu lower, Fri upper; 34 rows with their Start Weights;

@@ -166,7 +166,14 @@ var PASS8_SETTINGS_ROWS = {
 var PROGRESSION = {
   increasePct: 0.05,   // weight bump when it is time to go up
   weightStep: 2.5,     // bumps round to the nearest step (lb)
-  minBump: 2.5         // never bump by less than this, even if 5% rounds to zero
+  minBump: 2.5,        // never bump by less than this, even if 5% rounds to zero
+  // Effort first (rirGap in Rollover.gs): gap = Target RIR - Actual RIR of last week's row; positive = harder than planned.
+  // The gap decides whether reps go up, hold or come down; pump only adds its extra rep when the RIR was on target.
+  rirHoldGap: 1,       // gap >= this: no rep push (target = reps done) and no weight increase at Rep Max
+  rirEaseGap: 2,       // gap >= this: target = reps done - rirEaseReps (never under Rep Min)
+  rirEaseReps: 1,
+  rirEasyGap: 2,       // Actual RIR this many or more ABOVE target: at least +rirEasyBump reps
+  rirEasyBump: 2
 };
 
 // Feedback rules (Feedback.gs). Rating strings must match OPTIONS below (compared case-insensitively).
@@ -184,7 +191,8 @@ var FEEDBACK = {
     maintain: 'Maintenance (tendon): weight held, one set fewer, no rep push',
     technique: 'Technique check: no muscle connection last week',
     swap: 'Swap suggested: no muscle connection 2 weeks in a row',
-    recovery: 'Under-recovered: still sore 2 weeks in a row, consider trimming a set'
+    recovery: 'Under-recovered: still sore 2 weeks in a row, consider trimming a set',
+    effortPrefix: 'RIR:'   // + ' N under target last week, reps held' / ', one rep fewer' (rirFlag, Rollover.gs)
   }
 };
 

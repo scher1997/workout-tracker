@@ -32,14 +32,42 @@ function matchReps(prevWeight, prevReps, newWeight, ceiling) {
   return Math.max(1, Math.min(reps, ceiling));
 }
 
+/** Target RIR minus Actual RIR of a Log row: positive = the sets were harder than planned. 0 when either is blank. */
+function rirGap(logRow) {
+  var target = parseNumber(logRow[SESSION_COLS.RIR]);
+  var actual = parseNumber(logRow[SESSION_COLS.ACTUAL_RIR]);
+  return target === null || actual === null ? 0 : target - actual;
+}
+
 /**
- * Next week's weight and rep target from one Log row. Double progression: reps first, weight second.
- * Below Rep Max the weight is held and the rep target creeps up (at most Rep Max). Once the performed reps reach
- * Rep Max the weight goes up one step and the rep target resets to Rep Min; nothing is raised before that.
+ * Reps added to (or taken from) last week's reps on the 'hold' path. The RIR gap decides first: harder than planned by
+ * rirEaseGap+ -> -rirEaseReps, by rirHoldGap -> 0 (repeat the reps; next week's lower ladder RIR already asks for more).
+ * On target or easier -> the pump bump (+1, +2 for "none"), at least +rirEasyBump when Actual RIR was rirEasyGap+ above target.
+ */
+function rirRepChange(logRow, gap) {
+  if (gap >= PROGRESSION.rirEaseGap) return -PROGRESSION.rirEaseReps;
+  if (gap >= PROGRESSION.rirHoldGap) return 0;
+  var bump = pumpRepBump(logRow[SESSION_COLS.PUMP]);
+  return -gap >= PROGRESSION.rirEasyGap ? Math.max(bump, PROGRESSION.rirEasyBump) : bump;
+}
+
+/** Flags text for a week that was harder than planned, '' otherwise. */
+function rirFlag(gap, change, atMax) {
+  if (gap < PROGRESSION.rirHoldGap) return '';
+  return FEEDBACK.flags.effortPrefix + ' ' + gap + ' under target last week, '
+    + (change < 0 ? 'one rep fewer' : 'reps held') + (atMax ? ', weight not raised at Rep Max' : '');
+}
+
+/**
+ * Next week's weight and rep target from one Log row. Double progression: reps first, weight second, with effort
+ * (the RIR gap, rirGap) deciding before the other ratings.
+ * Below Rep Max the weight is held and the rep target moves by rirRepChange (at most Rep Max, at least Rep Min). Once the
+ * performed reps reach Rep Max AND the RIR was on target or easier, the weight goes up one step and the rep target resets
+ * to Rep Min. Reaching Rep Max at a harder effort than planned holds the weight instead.
  * carryOnly: the row is from an earlier week (exercise skipped since) -> repeat it, no progression.
- * Feedback (Feedback.gs): bad tendon -> 'maintain' (weight and reps held, caller drops a set);
- * pump rating sets the rep bump on the 'hold' path (+1, or +2 for no pump).
- * Returns {action: 'increase'|'hold'|'carry'|'maintain', weight, repTarget, label} or null if the row has no usable weight/reps.
+ * Feedback (Feedback.gs): bad tendon -> 'maintain' (weight and reps held, caller drops a set) overrides everything.
+ * Returns {action: 'increase'|'hold'|'carry'|'maintain', weight, repTarget, label, rirGap, repChange}
+ * or null if the row has no usable weight/reps.
  */
 function nextTarget(logRow, range, carryOnly) {
   var weight = parseNumber(logRow[SESSION_COLS.ACTUAL_WEIGHT]);
@@ -53,18 +81,20 @@ function nextTarget(logRow, range, carryOnly) {
   if (carryOnly) {
     return { action: 'carry', weight: weight, repTarget: Math.min(Math.max(reps, range.min), ceiling), label: name };
   }
-  if (reps >= range.max) {
+  var gap = rirGap(logRow);
+  if (reps >= range.max && gap < PROGRESSION.rirHoldGap) {
     var up = bumpedWeight(weight);
-    return { action: 'increase', weight: up, repTarget: range.min, label: name + ' ' + weight + '→' + up };
+    return { action: 'increase', weight: up, repTarget: range.min, label: name + ' ' + weight + '→' + up, rirGap: gap, repChange: 0 };
   }
-  var bump = pumpRepBump(logRow[SESSION_COLS.PUMP]);
-  return { action: 'hold', weight: weight, repTarget: Math.min(Math.max(reps + bump, range.min), ceiling), label: name };
+  var change = rirRepChange(logRow, gap);
+  return { action: 'hold', weight: weight, repTarget: Math.min(Math.max(reps + change, range.min), ceiling), label: name,
+    rirGap: gap, repChange: change, atMax: reps >= range.max };
 }
 
 /** Empty plan summary: exercise names per bucket, plus the deload advice once planNextWeek has counted stalls. */
 function newSummary() {
   return { increase: [], hold: [], carry: [], fresh: [], maintain: [], technique: [], swap: [], stalled: [], deload: [], short: [],
-    deloadAdvice: null };
+    effort: [], deloadAdvice: null };
 }
 
 /** Latest Log entry per day|exercise up to maxWeek: {overrideKey: {week, row}}. Later rows win ties. */
@@ -116,6 +146,11 @@ function planNextWeek(programRows, logRows, lookup, settings) {
     if (res.action === 'maintain') {
       ov.sets = maintenanceSets(toPosInt(r[2], DEFAULTS.sets));
       flags.push(FEEDBACK.flags.maintain);
+    }
+    var effort = res.action === 'hold' ? rirFlag(res.rirGap, res.repChange, res.atMax) : '';
+    if (effort) {   // harder than planned: say why the reps did not go up
+      flags.push(effort);
+      summary.effort.push(exercise);
     }
     if (res.action === 'hold') {   // a week far under the program: tell the user, and lower the weight if it was too heavy for the range
       var sf = shortfallCheck(found.row, range, shortCfg);
@@ -285,7 +320,8 @@ function completeWeek(opts) {
     : 'Week ' + plan.week + ' ready (target RIR ' + plan.rir + ').'];
   if (warning) notes.push(warning);
   if (s.increase.length) notes.push('Weight up: ' + s.increase.join(', ') + '.');
-  if (s.hold.length) notes.push(s.hold.length + ' same weight, more reps.');
+  if (s.hold.length) notes.push(s.hold.length + ' same weight' + (s.effort.length ? '' : ', more reps') + '.');
+  if (s.effort.length) notes.push('Harder than planned (Actual RIR under target), reps held or one fewer: ' + s.effort.join(', ') + '.');
   if (s.maintain.length) notes.push('Tendon maintenance (weight held, one set fewer): ' + s.maintain.join(', ') + '.');
   if (s.short.length) {
     var anyLowered = s.short.some(function (l) { return l.indexOf('→') > -1; });

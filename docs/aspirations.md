@@ -37,7 +37,8 @@ tendon "bad" -> weight and reps held, one set fewer; skipped -> repeat; reps >= 
 otherwise weight held and rep target = reps + 1 (+2 after a "none" pump), clamped to the range; short week (volume
 < 75% and reps < Rep Min) -> weight lowered via Epley (the only place Actual RIR is used); still sore -> that session's
 Target RIR +1; connection -> flags only. Actual RIR never drives rep progression today.
-Proposal (not built; user to choose): gap = Target RIR - Actual RIR (positive = harder than planned).
+BUILT 2026-12-02 as proposed (user approved; `rirGap` / `rirRepChange` in Rollover.gs, EffortTests.gs, README "Effort first").
+Proposal as built: gap = Target RIR - Actual RIR (positive = harder than planned).
 gap <= 0 -> progress as now (+1, or +2 when Actual RIR >= Target + 2); gap = 1 -> hold (next target = reps done, no
 bump; the lower ladder RIR next week already makes it harder); gap >= 2 -> reps -1 (floor Rep Min; under Rep Min the
 short-week weight drop applies). The Rep Max weight jump only when gap <= 0. Pump only adds its extra rep when RIR was on

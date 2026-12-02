@@ -23,7 +23,9 @@ function guideLines() {
     ['Each training day', 'h'],
     ['1. Open the Sessions tab. Rows are grouped and tinted by day. The gray numbers are the plan: sets, Actual RIR and Actual Weight come prefilled.', 'p'],
     ['2. Type over only what differed: the reps you really did, the weight you really used (Actual Weight) and how many reps you had left (Actual RIR). '
-      + 'In week 1 Actual Weight is blank: type the weight you used. After that it comes prefilled from what you logged.', 'p'],
+      + 'In week 1 Actual Weight is blank: type the weight you used. After that it comes prefilled from what you logged. '
+      + 'Actual RIR matters most: if a set was closer to failure than the Target RIR (you could not reach the target reps), lower it. '
+      + 'Next week then holds your reps (1 under) or takes one off (2+ under) instead of adding one.', 'p'],
     ['3. After each exercise pick Pump, Tendon and Connection. An exercise counts as done once all three are filled in. Soreness (pick it before training) and Notes are optional.', 'p'],
     ['End of the week', 'h'],
     ['Pick "' + A.WEEK + '": on a phone from the Action dropdown at the top of Settings, on a computer from the Workout menu. It logs every done exercise and builds next week. '

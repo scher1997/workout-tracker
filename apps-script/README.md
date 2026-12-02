@@ -49,14 +49,29 @@ nothing runs. Phone paths never show dialogs; where the menu would ask, they ref
 
 Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "Reps" = the average over the sets entered.
 
+- **Effort first: Target RIR vs Actual RIR** (`rirGap`, `rirRepChange`, Rollover.gs; numbers in `PROGRESSION`). Actual RIR
+  comes prefilled with the Target RIR; lower it when a set was closer to failure than planned (for example when you could not
+  reach the target reps). **Gap = Target RIR - Actual RIR** (positive = harder than planned; blank = on target) decides next
+  week's reps before any other rating:
+
+  | Gap | Meaning | Next week's Rep Target | Weight at Rep Max |
+  |---|---|---|---|
+  | 2 or more | much harder than planned | reps done - 1 (never under Rep Min) | held |
+  | 1 | a bit harder | reps done (no push; next week's lower ladder RIR already asks for more) | held |
+  | 0 or -1 | on target / a bit easier | reps done + 1 (+2 after a "none" pump) | +5%, reps to Rep Min |
+  | -2 or less | much easier | reps done + 2 | +5%, reps to Rep Min |
+
+  A harder-than-planned row gets a Flags note on next week's row (`RIR: 2 under target last week, one rep fewer`) and
+  Complete Week's Status lists it. Rep Targets stay inside the row's Rep Min..Rep Max.
 - **Double progression** (`nextTarget`, Rollover.gs), per exercise, with that row's own Rep Range:
-  average reps at or above **Rep Max** -> weight +5% (rounded to 2.5 lb, at least +2.5) and the rep target resets to **Rep Min**;
-  below it -> weight held, rep target +1 (+2 after a "none" pump), capped at Rep Max.
+  average reps at or above **Rep Max** at an on-target effort -> weight +5% (rounded to 2.5 lb, at least +2.5) and the rep
+  target resets to **Rep Min**; below it -> weight held and the rep target moves as in the table above.
   An exercise skipped this week repeats its latest logged weight and reps; one never logged has a blank weight (type it in Actual Weight).
 - **Target RIR** comes from the Settings ladder by *working* week (a new workbook gets 3,3,2,2,1,1,0 for its 7 weeks; weeks past the end repeat the last).
 - **Rec Weight override** (Rec Weight is hidden; unhide it to use this). Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last
   week's logged volume (capped at Rep Max), and moves prefilled sets and an untouched Actual Weight with it.
-- **Pump**: great / mid -> +1 rep, none -> +2 (on the hold path). **Tendon** "bad" -> maintenance next week: weight held,
+- **The other ratings come second.** **Pump**: great / mid -> +1 rep, none -> +2, only when the RIR was on target or easier.
+  **Tendon** "bad" overrides everything (safety) -> maintenance next week: weight held,
   Program sets minus 1, no rep push, no increase (ends after one neutral / good week). **Connection** "not at all" ->
   "Technique check" flag; twice in a row -> "Swap suggested". **Soreness** "still sore" (per muscle group per day) -> that
   session's Target RIR one step easier, the rating spreads to rows with the same Day + muscle, sets never change; still
@@ -216,7 +231,7 @@ clasp push --force        # first time: clasp login, then clasp create --type sh
 ```
 Then open the Sheet and run **Workout > Set up workbook** (authorize once). It is idempotent and never wipes data:
 creates missing tabs, headers, dropdowns, number-only validation (so the phone shows the number pad), protection, hiding of
-the four Sessions columns and the phone trigger; fills a new Exercise Map from the library and writes the Start Here guide once, seeds an empty Program (first
+the five Sessions columns and the phone trigger; fills a new Exercise Map from the library and writes the Start Here guide once, seeds an empty Program (first
 program template, else an even split of the map); and migrates older
 layouts in place (single-list or tick-box Settings, the old *Session* tab name, the Log / Archive muscle columns).
 Run it after every push that changes layout (a push that adds Settings rows, like SHORT WEEKS, fills them with their defaults and leaves your values alone). `.claspignore` pushes only `*.gs` and `appsscript.json`.
@@ -232,8 +247,8 @@ Run it after every push that changes layout (a push that adds Settings rows, lik
 Node lives at `C:\Program Files\nodejs`. A new `.gs` file must be added to `gs-tests/gs-files.js`. The mock enforces data
 validation like Sheets does; it does not render charts, enforce protection, or fire onEdit triggers. The full in-Sheet suite
 is about 8,000 Sheets calls and passes Apps Script's 6-minute limit, so it runs in two halves (section times go to
-Extensions > Apps Script > Executions). At Pass 14 (cardio foundation): pure 394, mock 218; in-Sheet expected 124 + 77 = 201
-until the next real-Sheet run confirms it (Pass 13 was 124 + 62 = 186). The mock total is the in-Sheet total plus 17 checks only
+Extensions > Apps Script > Executions). After the 2026-12 usage fixes and the RIR-gap rule: pure 451, mock 232; the in-Sheet counts are
+confirmed after each push (last confirmed: 133 + 77 on the 2026-11-08 code). The mock total is the in-Sheet total plus 17 checks only
 the runner can do: setup and its counting defaults, the action lock, recovery of a killed run.
 
 **The sheet tests overwrite Program, Sessions, Log, Archive, Exercise Map and Settings.** Before touching anything they save

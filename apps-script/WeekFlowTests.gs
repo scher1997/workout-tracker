@@ -96,8 +96,13 @@ function weekFlowSheetTests(ss, check, h) {
       [2, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], C[0], C[1], SESSION_BLANK_COLOR]);
     var wk2 = h.rowsOf(session, SESSION_HEADERS.length);
     var at = function (i, c) { return wk2[i][SESSION_COLS[c] - 1]; };
-    check('full week: calf raise hit Rep Max 15 -> 105 lb at 10 reps; bench held with +1 rep',
-      [at(5, 'REC_WEIGHT'), at(5, 'REP_TARGET'), at(0, 'REC_WEIGHT'), at(0, 'REP_TARGET')], [105, 10, 135, 8]);
+    // Effort first: week 1 asked for RIR 3. Calf raise hit Rep Max 15 but at RIR 1 (2 under) -> weight held, one rep fewer;
+    // bench averaged 7 at RIR 2 (1 under) -> reps held. Both rows say why in Flags.
+    check('full week: calf raise at Rep Max but 2 under target RIR -> 100 lb held, 14 reps; bench 1 under -> 135 held at 7',
+      [at(5, 'REC_WEIGHT'), at(5, 'REP_TARGET'), at(0, 'REC_WEIGHT'), at(0, 'REP_TARGET')], [100, 14, 135, 7]);
+    check('full week: the effort flags explain it',
+      [String(at(5, 'FLAGS')).indexOf('RIR: 2 under target last week, one rep fewer, weight not raised at Rep Max') > -1,
+       String(at(0, 'FLAGS')).indexOf('RIR: 1 under target last week, reps held') > -1], [true, true]);
     check('full week: tendon "bad" -> maintenance (one set fewer); no connection -> technique flag',
       [at(10, 'SETS'), String(at(10, 'FLAGS')).indexOf(FEEDBACK.flags.maintain) > -1, String(at(7, 'FLAGS')).indexOf(FEEDBACK.flags.technique) > -1], [2, true, true]);
 
@@ -119,7 +124,7 @@ function weekFlowSheetTests(ss, check, h) {
        status().indexOf('Fri Leg Press 2/3 sets') > -1], [true, true]);
     check('incomplete week: week 2 still has all 12 rows; never-logged exercises have a blank weight',
       [sessionCol('EXERCISE').length, sessionCol('REC_WEIGHT').slice(5)],
-      [12, ['', '', '', '', 282.5, '', '']]);   // Leg Press averaged its Rep Max 15 on two sets: weight up
+      [12, ['', '', '', '', 270, '', '']]);   // Leg Press averaged its Rep Max 15 on two sets, but at RIR 2 (1 under): weight held
   } finally {
     clearBody(mapSheet, MAP_HEADERS.length);
     if (mapBackup.length) mapSheet.getRange(2, 1, mapBackup.length, MAP_HEADERS.length).setValues(mapBackup);
