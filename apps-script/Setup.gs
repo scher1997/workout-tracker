@@ -43,6 +43,7 @@ function setupWorkbook() {
 
   setupGuide(ss, false);   // the Start Here text is written once; Reset for a new user rewrites it
   setupSettings(ss, fresh[TABS.SETTINGS]);
+  migrateProgramStartWeight(ss);   // old Program layout: drop the Start Weight column before the headers are rewritten
   setupHeaderTab(ss, TABS.PROGRAM, PROGRAM_HEADERS);
   setupCardioProgramHeaders(ss);   // optional cardio block, Program H:N
   setupProgramColumns(ss);   // Exercise column wide enough for the longest exercise in the default program
@@ -108,13 +109,38 @@ function numberRule(min, max) {
   return b.build();
 }
 
-/** Pure: Program rows (Day, Exercise, Sets, Start Weight, Rep Min, Rep Max) from Exercise Map rows, split evenly over days. */
+/** Pure: Program rows (Day, Exercise, Sets, Rep Min, Rep Max) from Exercise Map rows, split evenly over days. */
 function planSeedProgram(mapRows, days, sets) {
   var names = mapRows.map(function (r) { return cleanName(r[0]); }).filter(function (n) { return n; });
   var perDay = Math.ceil(names.length / days.length);
   return names.map(function (n, i) {
-    return [days[Math.min(Math.floor(i / perDay), days.length - 1)], n, sets, '', '', ''];
+    return [days[Math.min(Math.floor(i / perDay), days.length - 1)], n, sets, '', ''];
   });
+}
+
+/** Pure: an old six-column Program body (Start Weight in D) as the five-column one: D dropped, Rep Min / Rep Max move left. */
+function dropStartWeightColumn(rows) {
+  return rows.map(function (r) { return [r[0], r[1], r[2], r[4], r[5]]; });
+}
+
+/**
+ * Set up workbook step: a Program tab still on the old layout (D1 = "Start Weight") loses that column. Only A:F is rewritten,
+ * so the cardio block in H:N stays where it is. The typed start weights are dropped: week 1 weights are typed in Sessions.
+ * Returns the number of rows converted (0 when the tab is already on the new layout).
+ */
+function migrateProgramStartWeight(ss) {
+  var program = ss.getSheetByName(TABS.PROGRAM);
+  if (String(program.getRange(1, 4).getValue()) !== LEGACY_PROGRAM_HEADERS[3]) return 0;
+  var width = LEGACY_PROGRAM_HEADERS.length;
+  var last = lastDataRow(program, width);   // getLastRow() also counts rows that only carry a dropdown
+  var body = last > 1 ? program.getRange(2, 1, last - 1, width).getValues() : [];
+  program.getRange(1, 1, Math.max(program.getMaxRows(), 1), width).clearDataValidations();
+  program.getRange(1, width).clearContent().setBackground(null);   // old Rep Max header cell (F1)
+  if (body.length) {
+    program.getRange(2, 1, body.length, width).clearContent();
+    program.getRange(2, 1, body.length, PROGRAM_HEADERS.length).setValues(dropStartWeightColumn(body));
+  }
+  return body.length;
 }
 
 /**
@@ -140,10 +166,10 @@ function setupProgramValidation(ss) {
   var rule = SpreadsheetApp.newDataValidation()
     .requireValueInRange(map.getRange('A2:A' + MAP_LAST_ROW), true).setAllowInvalid(true).build();
   program.getRange('B2:B1000').setDataValidation(rule);
-  // Numeric Program columns: Sets, Start Weight, Rep Min, Rep Max (number pad on the phone).
+  // Numeric Program columns: Sets, Rep Min, Rep Max (number pad on the phone). F (the old Rep Max column) has no rule.
   program.getRange('C2:C1000').setDataValidation(numberRule(1, 20));
-  program.getRange('D2:D1000').setDataValidation(numberRule(0, 2000));
-  program.getRange('E2:F1000').setDataValidation(numberRule(1, 100));
+  program.getRange('D2:E1000').setDataValidation(numberRule(1, 100));
+  program.getRange('F2:F1000').clearDataValidations();
   setupCardioValidation(ss);   // Activity list and number pads for the cardio block (H:N)
 }
 
@@ -240,6 +266,7 @@ function onSettingsEdit(e) {
     refreshSummarySafe(r.getSheet().getParent());
     return;
   }
+  if (onProgramSetupEdit(r)) return;   // Mesocycle length rewrites the Target RIR ladder (SettingsLayout.gs)
   if (r.getColumn() !== 2 || r.getRow() !== SETTINGS_ROWS.ACTION) return;
   runSettingsAction(r);
 }

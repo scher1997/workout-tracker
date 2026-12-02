@@ -107,9 +107,9 @@ function runExerciseLibraryTests() {
   check('template: lookup ignores case and spacing, unknown name -> null',
     [findProgramTemplate(' upper/lower  4-DAY ') === tpl, findProgramTemplate('Nope')], [true, null]);
   var progRows = templateProgramRows(tpl);
-  check('template: Program rows have six cells and a numeric Start Weight (Day, Exercise, Sets, Start Weight, Rep Min, Rep Max)',
-    [progRows.every(function (r) { return r.length === PROGRAM_HEADERS.length && typeof r[3] === 'number' && r[3] > 0; }), progRows[0], progRows.length],
-    [true, ['Mon', 'Leg Extension', 4, 165, 4, 10], 34]);
+  check('template: Program rows have five cells, no weight (Day, Exercise, Sets, Rep Min, Rep Max)',
+    [progRows.every(function (r) { return r.length === PROGRAM_HEADERS.length; }), progRows[0], progRows.length],
+    [true, ['Mon', 'Leg Extension', 4, 4, 10], 34]);
   check('template: days in order Mon Tue Thu Fri, Tuesday ends with the Jefferson curl',
     [tpl.days.map(function (d) { return d.day + ':' + d.rows.length; }), tpl.days[1].rows[tpl.days[1].rows.length - 1][0]],
     [['Mon:8', 'Tue:9', 'Thu:8', 'Fri:9'], 'Barbell Jefferson Curl']);
@@ -121,7 +121,7 @@ function runExerciseLibraryTests() {
   progRows.forEach(function (r) { var k = overrideKey(r[0], r[1]); if (dayKeys[k]) dupRows.push(k); dayKeys[k] = true; });
   check('template: no exercise twice on a day', dupRows, []);
   check('template: sets 1-6 and a rep range of 4-20 with min below max',
-    progRows.filter(function (r) { return !(r[2] >= 1 && r[2] <= 6 && r[4] >= 4 && r[5] <= 20 && r[4] < r[5]); }).map(function (r) { return r[1]; }), []);
+    progRows.filter(function (r) { return !(r[2] >= 1 && r[2] <= 6 && r[3] >= 4 && r[4] <= 20 && r[3] < r[4]); }).map(function (r) { return r[1]; }), []);
 
   var primaryOf = function (name) { return roleOf(name).primary; };
   var lowerSet = LIBRARY_MUSCLES.lower.concat(LIBRARY_MUSCLES.spine);
@@ -236,15 +236,11 @@ function exerciseLibrarySheetTests(ss, check, helpers) {
       [col(SESSION_COLS.DAY).filter(function (d, i, a) { return a.indexOf(d) === i; }), sess[0][SESSION_COLS.EXERCISE - 1], sess[1][SESSION_COLS.EXERCISE - 1],
         sess[0][SESSION_COLS.MUSCLE - 1], col(SESSION_COLS.MUSCLE).indexOf(UNKNOWN_MUSCLE)],
       [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'Leg Extension', 'Seated Calf Machine', 'Quads', -1]);
-    check('program load: the Start Weights come through, and Status does not say any are blank',
-      [sess[0][SESSION_COLS.REC_WEIGHT - 1], statusOf().indexOf('Start Weight is blank') > -1], [165, false]);
+    check('program load: week 1 has no weights (typed in Actual Weight), and Status says so',
+      [sess[0][SESSION_COLS.REC_WEIGHT - 1], sess[0][SESSION_COLS.ACTUAL_WEIGHT - 1], statusOf().indexOf('Week 1: type the weight you use in Actual Weight') > -1], ['', '', true]);
 
-    // A row with no Start Weight: blank it and rebuild, then the weight typed in week 1 is what counts
-    program.getRange(2, 4).setValue('');
-    buildSession({ interactive: false });
-    sess = helpers.rowsOf(session, SESSION_HEADERS.length);
-    check('blank Start Weight: the Sessions row has no Rec Weight', sess[0][SESSION_COLS.REC_WEIGHT - 1], '');
-    helpers.enter(2, { S1: 10, S2: 9, S3: 8, S4: 8, ACTUAL_WEIGHT: 135 });   // leg extension: no Start Weight, so the weight typed is what counts
+    // Week 1: the weight typed is what counts
+    helpers.enter(2, { S1: 10, S2: 9, S3: 8, S4: 8, ACTUAL_WEIGHT: 135 });   // leg extension: the weight typed is what counts
     var rolled = completeWeek({ interactive: false });
     var week2 = helpers.rowsOf(session, SESSION_HEADERS.length);
     check('blank-weight week: Complete Week logs the typed weight and rolls to week 2 keeping it',

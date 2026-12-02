@@ -82,38 +82,42 @@ function runArchiveTests() {
     [workingWeeksDone([], 3, false), workingWeeksDone([deloadLogRow(3)], 4, false), workingWeeksDone([deloadLogRow(3)], 7, false), workingWeeksDone([deloadLogRow(3)], 3, true), workingWeeksDone([deloadLogRow(3)], 8, true)],
     [3, 3, 6, 2, 6]);
 
-  // Program start weights
+  // Week 1 weights carried into the next mesocycle (Program has no weight column: they go straight into week 1's Sessions)
   var rr = { repMin: 8, repMax: 12 };   // Settings defaults
-  var prog = [['Mon', 'Zork Curl', 3, 15, 8, 12], ['Tue', 'Wibble Press', 3, 40, 8, 12], ['', '', '', '', '', ''], ['Wed', 'Zork Curl', 3, 15, 8, 12]];
+  var carried = function (res) {   // {overrideKey: {weight}} -> {overrideKey: weight}, for short expectations
+    var out = {};
+    Object.keys(res.overrides).forEach(function (k) { out[k] = res.overrides[k].weight; });
+    return out;
+  };
+  var prog = [['Mon', 'Zork Curl', 3, 8, 12], ['Tue', 'Wibble Press', 3, 8, 12], ['', '', '', '', ''], ['Wed', 'Zork Curl', 3, 8, 12]];
   var logs = [logRow(1, 'Mon', 'Zork Curl', 20, [10], {}), logRow(2, 'Mon', 'Zork Curl', 22.5, [10], {}),
     logRow(3, 'Mon', 'Zork Curl', 10, [8], { FLAGS: DL })];
-  var sw = planProgramStartWeights(prog, logs, rr);
-  check('start weights: last working weight (deload ignored), others keep theirs', sw.column, [[22.5], [40], [''], [15]]);
-  check('start weights: updated list', sw.updated, ['Zork Curl']);
-  var sw2 = planProgramStartWeights([['Mon', 'Zork Curl', 3, 15, 8, 12], ['Mon', 'Zork Curl', 3, 15, 8, 12]], logs, rr);
-  check('start weights: duplicate Program rows both update, listed once', [sw2.column, sw2.updated], [[[22.5], [22.5]], ['Zork Curl']]);
-  check('start weights: unreadable weight keeps the Program value',
-    planProgramStartWeights([['Mon', 'Zork Curl', 3, 15, 8, 12]], [logRow(1, 'Mon', 'Zork Curl', '', [10], {})], rr).column, [[15]]);
-  check('start weights: empty Log changes nothing', planProgramStartWeights(prog, [], rr).column, [[15], [40], [''], [15]]);
+  var sw = planCarryWeights(prog, logs, rr);
+  check('carry weights: last working weight (deload ignored); never-logged rows get none', carried(sw), { 'mon|zork curl': 22.5 });
+  check('carry weights: updated list', sw.updated, ['Zork Curl']);
+  var sw2 = planCarryWeights([['Mon', 'Zork Curl', 3, 8, 12], ['Mon', 'Zork Curl', 3, 8, 12]], logs, rr);
+  check('carry weights: duplicate Program rows share one weight, listed once', [carried(sw2), sw2.updated], [{ 'mon|zork curl': 22.5 }, ['Zork Curl']]);
+  check('carry weights: unreadable weight carries nothing',
+    carried(planCarryWeights([['Mon', 'Zork Curl', 3, 8, 12]], [logRow(1, 'Mon', 'Zork Curl', '', [10], {})], rr)), {});
+  check('carry weights: empty Log carries nothing', carried(planCarryWeights(prog, [], rr)), {});
 
-  // Pending progression: the last working week reached the row's Rep Max -> start weight is the bumped one
-  var bumpProg = [['Mon', 'Zork Curl', 3, 15, 8, 12], ['Tue', 'Wibble Press', 3, 40, 8, 12], ['Wed', 'Plonk Row', 3, 30, 8, 12],
-    ['Thu', 'Quux Fly', 3, 20, 8, 12], ['Fri', 'Dink Raise', 3, 10, 10, 15]];
+  // Pending progression: the last working week reached the row's Rep Max -> the carried weight is the bumped one
+  var bumpProg = [['Mon', 'Zork Curl', 3, 8, 12], ['Tue', 'Wibble Press', 3, 8, 12], ['Wed', 'Plonk Row', 3, 8, 12],
+    ['Thu', 'Quux Fly', 3, 8, 12], ['Fri', 'Dink Raise', 3, 10, 15]];
   var bumpLogs = [
     logRow(1, 'Tue', 'Wibble Press', 100, [12, 12, 12], {}),                           // earlier week, skipped since: no bump
     logRow(2, 'Mon', 'Zork Curl', 100, [12, 12, 12], {}),                              // last week, Rep Max 12 reached: 100 -> 105
     logRow(2, 'Wed', 'Plonk Row', 60, [12, 12, 12], { TENDON: FEEDBACK.tendonBad }),   // maintenance: weight held
     logRow(2, 'Thu', 'Quux Fly', 25, [11, 11, 11], {}),                                // 11 reps: below Rep Max 12
     logRow(2, 'Fri', 'Dink Raise', 40, [13, 13, 13], {})];                             // 13 reps: below its own Rep Max 15
-  var sb = planProgramStartWeights(bumpProg, bumpLogs, rr);
-  check('start weights: Rep Max reached in the last working week -> bumped; earlier-week, maintenance and below-Rep-Max rows keep their weight',
-    [sb.column, sb.updated, sb.bumped],
-    [[[105], [100], [60], [25], [40]], ['Zork Curl', 'Wibble Press', 'Plonk Row', 'Quux Fly', 'Dink Raise'], ['Zork Curl']]);
-  check('start weights: a Rep Max deload week does not bump',
-    planProgramStartWeights([['Mon', 'Zork Curl', 3, 15, 8, 12]],
-      [logRow(1, 'Mon', 'Zork Curl', 100, [10, 10], {}), logRow(2, 'Mon', 'Zork Curl', 60, [12, 12], { FLAGS: DL })], rr).column, [[100]]);
-
-
+  var sb = planCarryWeights(bumpProg, bumpLogs, rr);
+  check('carry weights: Rep Max reached in the last working week -> bumped; earlier-week, maintenance and below-Rep-Max rows keep their weight',
+    [carried(sb), sb.updated, sb.bumped],
+    [{ 'mon|zork curl': 105, 'tue|wibble press': 100, 'wed|plonk row': 60, 'thu|quux fly': 25, 'fri|dink raise': 40 },
+     ['Zork Curl', 'Wibble Press', 'Plonk Row', 'Quux Fly', 'Dink Raise'], ['Zork Curl']]);
+  check('carry weights: a Rep Max deload week does not bump',
+    carried(planCarryWeights([['Mon', 'Zork Curl', 3, 8, 12]],
+      [logRow(1, 'Mon', 'Zork Curl', 100, [10, 10], {}), logRow(2, 'Mon', 'Zork Curl', 60, [12, 12], { FLAGS: DL })], rr)), { 'mon|zork curl': 100 });
   return results;
 }
 
@@ -184,10 +188,10 @@ function archiveSheetTests(ss, check, h) {
      [2, rirForWeek(ladder, 1), rirForWeek(ladder, 2), rirForWeek(ladder, 2), DELOAD.rir, DELOAD.rir]]);
   check('archive: deload flag carried, date is a real date', [acol('FLAGS')[4], archRows()[0][ARCHIVE_COLS.DATE - 1] instanceof Date], [DELOAD.flags.deload, true]);
   check('new meso: Log cleared', h.rowsOf(logSheet, LOG_HEADERS.length).length, 0);
-  check('new meso: Program Start Weight = last working weight (deload ignored)',
-    h.rowsOf(program, PROGRAM_HEADERS.length).map(function (r) { return r[3]; }), [22.5, 50]);
+  check('new meso: Program is not written (no weight column; Rep Min / Rep Max unchanged)',
+    h.rowsOf(program, PROGRAM_HEADERS.length).map(function (r) { return r.slice(2); }), [[3, 8, 12], [3, 8, 12]]);
   check('new meso: name advanced, back to week 1', [nameCell.getValue(), weekCell.getValue()], ['Test Meso 2', 1]);
-  check('new meso: week 1 Session rebuilt from the new start weights',
+  check('new meso: week 1 Session prefilled with the carried weights (last working weight, deload ignored)',
     [scol('WEEK'), scol('REC_WEIGHT'), scol('REP_TARGET'), scol('RIR'), scol('SETS'), scol('FLAGS'), scol('S1')],
     [[1, 1], [22.5, 50], [8, 8], [rirForWeek(ladder, 1), rirForWeek(ladder, 1)], [3, 3], ['', ''], [8, 8]]);   // S1 is prefilled with the Rep Target
   check('new meso: status summarises', statusText().indexOf('Archived 6 rows as "Test Meso 1"') > -1, true);

@@ -12,13 +12,16 @@ var UPPER_LOWER_MAP = [
   ['Incline Dumbbell Press', 'Chest', 'Shoulders', ''], ['Lat Pulldown', 'Back', 'Biceps', ''], ['Dumbbell Curl', 'Biceps', '', ''],
   ['Leg Press', 'Quads', 'Glutes', ''], ['Seated Leg Curl', 'Hamstrings', '', ''], ['Hip Thrust', 'Glutes', 'Hamstrings', '']
 ];
-// Program rows: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max
+// Program rows: Day, Exercise, Sets, Rep Min, Rep Max
 var UPPER_LOWER_PROGRAM = [
-  ['Mon', 'Barbell Bench Press', 4, 135, 6, 10], ['Mon', 'Chest-Supported Row', 3, 90, 8, 12], ['Mon', 'Overhead Press', 3, 75, 8, 12],
-  ['Tue', 'Back Squat', 4, 185, 5, 8], ['Tue', 'Romanian Deadlift', 3, 155, 8, 10], ['Tue', 'Standing Calf Raise', 3, 100, 10, 15],
-  ['Thu', 'Incline Dumbbell Press', 3, 50, 8, 12], ['Thu', 'Lat Pulldown', 3, 110, 8, 12], ['Thu', 'Dumbbell Curl', 3, 30, 10, 12],
-  ['Fri', 'Leg Press', 3, 270, 10, 15], ['Fri', 'Seated Leg Curl', 3, 90, 10, 15], ['Fri', 'Hip Thrust', 3, 185, 8, 12]
+  ['Mon', 'Barbell Bench Press', 4, 6, 10], ['Mon', 'Chest-Supported Row', 3, 8, 12], ['Mon', 'Overhead Press', 3, 8, 12],
+  ['Tue', 'Back Squat', 4, 5, 8], ['Tue', 'Romanian Deadlift', 3, 8, 10], ['Tue', 'Standing Calf Raise', 3, 10, 15],
+  ['Thu', 'Incline Dumbbell Press', 3, 8, 12], ['Thu', 'Lat Pulldown', 3, 8, 12], ['Thu', 'Dumbbell Curl', 3, 10, 12],
+  ['Fri', 'Leg Press', 3, 10, 15], ['Fri', 'Seated Leg Curl', 3, 10, 15], ['Fri', 'Hip Thrust', 3, 8, 12]
 ];
+// Week 1 weights of the sample lifter, in Program row order. The sample week builds with them as overrides
+// (in real use week 1 Actual Weight is blank and you type it).
+var UPPER_LOWER_WEIGHTS = [135, 90, 75, 185, 155, 100, 50, 110, 30, 270, 90, 185];
 // One full week as a lifter might really log it: different set counts (some more or fewer than planned), reps, feedback.
 // Same order as the Program rows. reps = S1.. as done.
 var UPPER_LOWER_WEEK = [
@@ -83,7 +86,7 @@ function loadSampleWeek(opts) {
   clearBodyOf(log, LOG_HEADERS.length);
   clearBodyOf(session, SESSION_HEADERS.length);
   ss.getSheetByName(TABS.SETTINGS).getRange(SETTINGS_ROWS.WEEK, 2).setValue(1);
-  buildSession({ interactive: false });
+  buildSession({ interactive: false, overrides: weightOverrides(UPPER_LOWER_PROGRAM, UPPER_LOWER_WEIGHTS) });
 
   var specs = kind === 'partial' ? UPPER_LOWER_PARTIAL : UPPER_LOWER_WEEK;
   var filled = 0;

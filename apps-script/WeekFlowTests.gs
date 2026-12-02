@@ -117,9 +117,9 @@ function weekFlowSheetTests(ss, check, h) {
     check('incomplete week: the status warns instead of refusing',
       [status().indexOf('Warning: 6 of 12 exercise(s) were not done and will not be logged') > -1,
        status().indexOf('Fri Leg Press 2/3 sets') > -1], [true, true]);
-    check('incomplete week: week 2 still has all 12 rows; missed exercises back at Program weights',
+    check('incomplete week: week 2 still has all 12 rows; never-logged exercises have a blank weight',
       [sessionCol('EXERCISE').length, sessionCol('REC_WEIGHT').slice(5)],
-      [12, [100, 50, 110, 30, 282.5, 90, 185]]);   // Leg Press averaged its Rep Max 15 on two sets: weight up
+      [12, ['', '', '', '', 282.5, '', '']]);   // Leg Press averaged its Rep Max 15 on two sets: weight up
   } finally {
     clearBody(mapSheet, MAP_HEADERS.length);
     if (mapBackup.length) mapSheet.getRange(2, 1, mapBackup.length, MAP_HEADERS.length).setValues(mapBackup);

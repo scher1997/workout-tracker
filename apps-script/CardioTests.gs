@@ -89,7 +89,7 @@ function runCardioTests() {
   check('weekday names', ['Mon', 'tuesday', ' WED ', 'Thurs', 'fri', 'Sat.', 'Sun', 'Day 1', ''].map(weekdayIndex), [0, 1, 2, 3, 4, -1, 6, -1, -1]);
 
   // planSessionRows takes the cardio block through settings
-  var prog = [['Mon', 'Zork Curl', 3, 15, 8, 12], ['Thu', 'Zork Row', 3, 20, 8, 12]];
+  var prog = [['Mon', 'Zork Curl', 3, 8, 12], ['Thu', 'Zork Row', 3, 8, 12]];
   var lookup = { 'zork curl': 'Biceps', 'zork row': 'Back' };
   var settings = { week: 1, rirLadder: [3, 2, 1, 0], repMin: 8, repMax: 12 };
   var without = planSessionRows(prog, lookup, settings);

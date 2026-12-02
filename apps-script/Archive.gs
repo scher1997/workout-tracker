@@ -102,37 +102,39 @@ function archiveRows(logRows, label, overallOffset) {
 }
 
 /**
- * New Program Start Weight column: where Complete Week would have taken each exercise next, from its latest working
+ * Week 1 weights for the next mesocycle: where Complete Week would have taken each exercise next, from its latest working
  * (non-deload) Log entry. That is its last weight, raised by a progression bump when the last working week reached
  * the row's Rep Max (rep range from the Program row, else the Settings defaults). An exercise last logged in an earlier week, or on maintenance (tendon), keeps its weight.
- * Exercises with no usable entry (and spacer rows) keep their current value.
- * Returns {column: [[weight], ...] one per Program row, updated: [exercise names], bumped: [exercise names raised]}.
+ * Exercises with no usable entry (and spacer rows) get none: week 1 leaves their Actual Weight blank.
+ * Returns {overrides: {overrideKey: {weight}} for buildSession, updated: [exercise names], bumped: [exercise names raised]}.
  */
-function planProgramStartWeights(progRows, logRows, settings) {
+function planCarryWeights(progRows, logRows, settings) {
   var working = withoutDeload(logRows);
   var latest = latestEntries(working, Infinity);
   var lastWeek = 0;
   working.forEach(function (r) { lastWeek = Math.max(lastWeek, parseNumber(r[SESSION_COLS.WEEK]) || 0); });
-  var updated = [], bumped = [], seen = {};
-  var column = progRows.map(function (r) {
+  var updated = [], bumped = [], overrides = {};
+  progRows.forEach(function (r) {
     var exercise = cleanName(r[1]);
     var key = overrideKey(r[0], exercise);
     var found = exercise ? latest[key] : null;
     var weight = found ? parseNumber(found.row[SESSION_COLS.ACTUAL_WEIGHT]) : null;
-    if (weight === null || weight <= 0) return [r[3]];
+    if (weight === null || weight <= 0 || overrides[key]) return;
     var next = nextTarget(found.row, rowRepRange(r, settings), found.week < lastWeek);   // only its weight is used here
     var raised = next && next.action === 'increase';
     if (raised) weight = next.weight;
-    if (!seen[key]) { seen[key] = true; updated.push(exercise); if (raised) bumped.push(exercise); }
-    return [weight];
+    overrides[key] = { weight: weight };
+    updated.push(exercise);
+    if (raised) bumped.push(exercise);
   });
-  return { column: column, updated: updated, bumped: bumped };
+  return { overrides: overrides, updated: updated, bumped: bumped };
 }
 
 /**
  * Archive the finished mesocycle and start the next one at week 1 (menu item + phone checkbox).
- * Order: checks -> log pending Session rows -> append to Archive and verify the count -> Program start weights
- * -> clear Log -> next name, week 1 -> rebuild Session. Log is only cleared after the Archive copy checks out.
+ * Order: checks -> log pending Session rows -> append to Archive and verify the count -> carried week 1 weights
+ * -> clear Log -> next name, week 1 -> rebuild Session with those weights. Log is only cleared after the Archive copy checks out.
+ * The carried weights live only in the week 1 Sessions rows (Program has no weight column): rebuilding week 1 by hand drops them.
  * opts.interactive (default true): the menu may end an unfinished mesocycle early after a confirmation;
  * the phone checkbox refuses unless the mesocycle is complete (the deload week is the current week, or it is past the end).
  */
@@ -172,7 +174,7 @@ function startNewMesocycle(opts) {
     var ui = SpreadsheetApp.getUi();
     var msg = (early ? 'This mesocycle is not finished (working week ' + done + ' of ' + settings.mesoWeeks + ').\n\n' : '')
       + (pending ? pending + ' completed exercise(s) will be logged first.\n\n' : '')
-      + 'Archive Log as "' + label + '", set Program start weights to where the last working week was heading, '
+      + 'Archive Log as "' + label + '", carry each lift\'s weight (where the last working week was heading) into week 1, '
       + 'clear Log, reset to week 1 as "' + nextMesoName(label) + '" and rebuild Session?';
     if (ui.alert('Start a new mesocycle?', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return { ok: false, cancelled: true };
   }
@@ -197,15 +199,14 @@ function startNewMesocycle(opts) {
   try {
     var progRows = program.getLastRow() > 1
       ? program.getRange(2, 1, program.getLastRow() - 1, PROGRAM_HEADERS.length).getValues() : [];
-    var weights = planProgramStartWeights(progRows, logRows, settings);
-    if (progRows.length) program.getRange(2, 4, progRows.length, 1).setValues(weights.column);
+    var weights = planCarryWeights(progRows, logRows, settings);
     // Session first: while Log still holds its rows nothing counts as unlogged, so the clear is allowed.
     clearSession({ interactive: false });
     log.getRange(2, 1, Math.max(log.getLastRow() - 1, 1), LOG_HEADERS.length).clearContent();
     var settingsSheet = ss.getSheetByName(TABS.SETTINGS);
     settingsSheet.getRange(SETTINGS_ROWS.MESO_NAME, 2).setValue(next);
     settingsSheet.getRange(SETTINGS_ROWS.WEEK, 2).setValue(1);
-    buildSession({ interactive: false });
+    buildSession({ interactive: false, overrides: weights.overrides });
   } catch (e) {
     return refuse('Archived ' + rows.length + ' rows as "' + label + '" but the reset stopped: ' + e
       + '. Do not archive again; finish by hand (clear Log, set week 1, build Session).');
@@ -213,7 +214,7 @@ function startNewMesocycle(opts) {
 
   var span = rows[0][ARCHIVE_COLS.OVERALL_WEEK - 1] + '–' + rows[rows.length - 1][ARCHIVE_COLS.OVERALL_WEEK - 1];
   var notes = ['Archived ' + rows.length + ' rows as "' + label + '" (overall weeks ' + span + ').',
-    'Program start weights updated for ' + weights.updated.length + ' exercise(s)'
+    'Week 1 weights carried over for ' + weights.updated.length + ' exercise(s)'
       + (weights.bumped.length ? ', ' + weights.bumped.length + ' raised a step (' + weights.bumped.join(', ') + ')' : '') + '.',
     'Now "' + next + '", week 1 built.'];
   if (early) notes.push('(Ended early.)');

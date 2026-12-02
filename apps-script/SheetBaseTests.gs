@@ -113,8 +113,8 @@ function buildFlowSheetTests(ss, check, h) {
   check('rollover: Settings week advanced', weekCell.getValue(), 2);
   check('rollover: week 2 rows carry RIR 2', week2.map(function (r) { return [r[SESSION_COLS.WEEK - 1], r[SESSION_COLS.RIR - 1]]; }),
     [[2, 2], [2, 2], [2, 2]]);
-  check('rollover: weights 15->17.5, 100 held, unlogged back to Program',
-    week2.map(function (r) { return r[SESSION_COLS.REC_WEIGHT - 1]; }), [17.5, 100, 40]);
+  check('rollover: weights 15->17.5, 100 held, never-logged blank (typed in Actual Weight)',
+    week2.map(function (r) { return r[SESSION_COLS.REC_WEIGHT - 1]; }), [17.5, 100, '']);
   check('rollover: rep targets 8 (reset to Rep Min), 11, rep min',
     week2.map(function (r) { return r[SESSION_COLS.REP_TARGET - 1]; }), [8, 11, 8]);
   check('rollover: the new week is prefilled with its Rep Target and holds no ratings or notes',

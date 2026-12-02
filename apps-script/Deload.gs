@@ -105,7 +105,7 @@ function deloadSets(programSets) {
 /**
  * Plan a deload Session for settings.week + 1 (same inputs as planNextWeek).
  * Each exercise: half sets, last logged weight held, reps = last performed (no push), Target RIR = DELOAD.rir.
- * Never-logged exercises get the Program start weight. Deload weeks already in the Log are ignored.
+ * Never-logged exercises get a blank weight (typed in Actual Weight). Deload weeks already in the Log are ignored.
  */
 function planDeloadWeek(programRows, logRows, lookup, settings) {
   var latest = latestEntries(withoutDeload(logRows), settings.week);
@@ -180,7 +180,7 @@ function makeDeloadWeek() {
   if (!plan.rows.length) return refuse('Program has no exercises. Add rows to Program first.');
   writeSession(session, plan.rows);
   var msg = 'Week ' + settings.week + ' converted to a deload: half sets, weight held, target RIR ' + DELOAD.rir + '.';
-  if (plan.summary.fresh.length) msg += ' No log history, Program start weight: ' + plan.summary.fresh.join(', ') + '.';
+  if (plan.summary.fresh.length) msg += ' No log history, type the weight in Actual Weight: ' + plan.summary.fresh.join(', ') + '.';
   setStatus(ss, msg);
   ss.toast(msg, 'Workout Tracker', 5);
   return { ok: true, week: settings.week, summary: plan.summary };

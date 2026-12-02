@@ -24,6 +24,22 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - After a push: Workout > Set up workbook; for new Start Here text, clear cell A1 on that tab first. Sheet tests 1 of 2 and
   2 of 2 only on the original (they overwrite and restore Program, Log, Settings, ...).
 
+## Built on 2026-12-02 (usage fixes; committed locally, not pushed)
+- Program has no weight column any more: Day, Exercise, Sets, Rep Min, Rep Max. Set up workbook converts an old tab once
+  (`migrateProgramStartWeight`, Setup.gs: D dropped, Rep Min/Max move left, cardio H:N untouched). The Shaw copy's typed
+  Start Weights are dropped by that (harmless: it is past week 1). Templates lost their weights too.
+- Sessions Rec Weight is hidden (still the data behind the gray Actual Weight prefill, Short weeks, cardio target minutes).
+  Week 1 Actual Weight is blank; the Rec Weight edit hook only works if the column is unhidden.
+- Start New Mesocycle no longer writes Program: `planCarryWeights` (Archive.gs) -> `buildSession({overrides})` prefills
+  week 1. A manual rebuild of week 1 drops the carried weights (user accepted).
+- Settings: editing Mesocycle length rewrites Target RIR by week (`rirLadderFor`, 3 down to 0, never rising);
+  a hand-typed ladder is kept, Status warns (`ladderProblems`, hook `onProgramSetupEdit` in SettingsLayout.gs).
+  New/reset workbooks seed 3,3,2,2,1,1,0 for 7 weeks.
+- Muscle Summary A1 = "Week".
+- Tests: pure 435, mock 231 (part 1 149, part 2 99); new `UsageFixTests.gs`. Sheet fixtures still write six-column
+  rows; the harness (`writeProgram` in SheetTests.gs) drops D and builds week 1 with it as an override.
+- Open: the RIR-driven progression rule and the Rep Max weight/rep guess, both in `docs/aspirations.md`.
+
 ## Built on 2026-11-08
 - Default Upper/Lower program = the user's own (Mon lower, Tue upper, Thu lower, Fri upper; 34 rows with their Start Weights;
   Jefferson curl last on Tuesday). The cardio array is untouched.

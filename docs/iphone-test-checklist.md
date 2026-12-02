@@ -28,7 +28,7 @@ Legend: Result = PASS / FAIL. Expected is what a pass looks like. Workaround is 
 | 1 | Open Settings | The three tables (Actions, Program setup, Preferences) fit one screen width; no sideways scroll; checkboxes tappable with a thumb | PASS | Reduce column widths in `SettingsLayout.gs` `formatSettings`; or use landscape |
 | 2 | Read the Status cell after any action | Message wraps fully, readable | TRUE | Raise row height / font in `formatSettings` |
 | 3 | Tick **Build Session** | Box unticks itself within a few seconds; Status says session built for the current week |FAIL Instead of being "ticked" it goes to TRUE and stays there.  | If box stays ticked >30 s: check Executions on desktop; build the session from the desktop menu |
-| 4 | Open Session | Rec Weight, Rep Range, Sets, Target RIR visible; scroll right reaches S1-S5, Actual RIR, feedback dropdowns, Flags (22 columns) | PASS | Freeze Day/Exercise columns; hide rarely used columns on the phone view |
+| 4 | Open Session | Sets, Target RIR visible (Rec Weight, Rep Range, Rep Target, Week, Day hidden; Actual Weight blank in week 1, prefilled gray after); scroll right reaches S1-S5, Actual RIR, feedback dropdowns, Flags (22 columns) | PASS | Freeze Day/Exercise columns; hide rarely used columns on the phone view |
 | 5 | Open Muscle Summary | Frozen header row/first column hold while scrolling; week columns legible | PASS | Adjust widths/freeze in `writeSummaryGrid` |
 
 ### B. Logging a session (online)
@@ -36,7 +36,7 @@ Legend: Result = PASS / FAIL. Expected is what a pass looks like. Workaround is 
 |---|---|---|---|---|
 | 6 | Enter reps in S1-S3 for two exercises; set ratings from dropdowns | Dropdowns open on tap; numbers accepted; no warning popups on Session |PASS but can we change the data type of the cell so I get a numpad popup on my phone instead of full keyboard? | If dropdowns misbehave, type the exact label text |
 | 7 | Edit **Actual Weight** on one exercise | Value kept | Pass| none expected |
-| 8 | Edit **Rec Weight** on one exercise | Rep Target recalculates within seconds | PASS | Type the Rep Target by hand (it is editable) |
+| 8 | (Rec Weight is hidden since 2026-12; unhide it to test) Edit **Rec Weight** on one exercise | Rep Target recalculates within seconds | PASS | Type the Rep Target by hand (it is editable) |
 | 9 | Set **Soreness** = still sore on one row | Target RIR eases one step for that muscle group/day; Flags update | PASS | Edit Target RIR by hand |
 | 10 | Tick **Complete Session** | Box unticks; Status "logged N exercises"; Log tab has N new rows | PASS | Wait for sync, re-tick; on desktop use Workout > Complete session |
 | 11 | Tick **Complete Session** again with nothing new | Status says nothing new / already logged (no duplicates) | PASS | none expected |
@@ -47,7 +47,7 @@ Legend: Result = PASS / FAIL. Expected is what a pass looks like. Workaround is 
 | 12 | Tick **Complete Week** | Box unticks; Current week +1; Session rebuilt with new weights/reps/RIR; Status summarises |PASS | Desktop: Workout > Complete week |
 | 13 | Tick **Complete Week** again immediately | Refused (nothing logged for the new week); Current week unchanged | PASS | none expected |
 | 14 | Open Session | Next-week values look right (same weight, reps +1 unless 15+ reps) | PASS | Edit by hand; report the exercise |
-| 15 | Edit Rec Weight / Rep Target / Actual Weight on the new week | All stay editable, formulas elsewhere intact | PASS | none expected |
+| 15 | Edit Actual Weight (and Rec Weight / Rep Target if unhidden) on the new week | All stay editable, formulas elsewhere intact | PASS | none expected |
 
 ### D. Summary and trends (online)
 | # | Step | Expected | Result | Workaround if FAIL |

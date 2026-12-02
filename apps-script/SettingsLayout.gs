@@ -9,7 +9,7 @@ function settingsSeed() {
   return {
     WEEK: DEFAULTS.week,
     MESO_WEEKS: DEFAULTS.mesoWeeks,
-    RIR_LADDER: DEFAULTS.rirLadder.join(','),
+    RIR_LADDER: rirLadderFor(DEFAULTS.mesoWeeks).join(','),
     REP_MIN: DEFAULTS.repMin,
     REP_MAX: DEFAULTS.repMax
   };
@@ -95,6 +95,29 @@ function setupSettings(ss, isNew) {
   if (cleanName(mesoName.getValue()) === '') mesoName.setNumberFormat('@').setValue('Meso 1');
 
   formatSettings(sh);
+}
+
+/**
+ * Called from the onEdit trigger for Settings column B. Mesocycle length edited -> Target RIR by week is rewritten to
+ * rirLadderFor(length) (one value per week, never rising). Target RIR by week edited by hand -> kept, but Status warns
+ * when it does not fit the length or goes up. Returns true when the edit touched either cell.
+ */
+function onProgramSetupEdit(r) {
+  var touches = function (row) { return row >= r.getRow() && row <= r.getLastRow(); };
+  var mesoEdited = touches(SETTINGS_ROWS.MESO_WEEKS), ladderEdited = touches(SETTINGS_ROWS.RIR_LADDER);
+  if (r.getColumn() > 2 || r.getLastColumn() < 2 || (!mesoEdited && !ladderEdited)) return false;
+  var sh = r.getSheet(), ss = sh.getParent();
+  var weeks = toPosInt(sh.getRange(SETTINGS_ROWS.MESO_WEEKS, 2).getValue(), DEFAULTS.mesoWeeks);
+  var ladderCell = sh.getRange(SETTINGS_ROWS.RIR_LADDER, 2);
+  if (mesoEdited) {
+    var ladder = rirLadderFor(weeks).join(',');
+    ladderCell.setNumberFormat('@').setValue(ladder);
+    setStatus(ss, 'Target RIR by week set to ' + ladder + ' for ' + weeks + ' week(s). Edit it if you want a different ramp.');
+    return true;
+  }
+  var problem = ladderProblems(parseRirLadder(ladderCell.getValue()), weeks);
+  if (problem) setStatus(ss, problem);
+  return true;
 }
 
 /** Look only: big type, tall rows, one bordered table per section. No values change here. */

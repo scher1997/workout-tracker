@@ -71,7 +71,7 @@ function runShortfallTests() {
 
   // In the weekly plan
   var lookup = buildMuscleLookup([['Zork Squat', 'Zorceps']]);
-  var prog = [['Mon', 'Zork Squat', 3, 315, 8, 12]];
+  var prog = [['Mon', 'Zork Squat', 3, 8, 12]];
   var plan = function (log, extra) {
     var s = { week: 1, rirLadder: [3, 2, 1, 0], repMin: 8, repMax: 12 };
     Object.keys(extra || {}).forEach(function (k) { s[k] = extra[k]; });

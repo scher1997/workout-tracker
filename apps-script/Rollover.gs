@@ -83,7 +83,7 @@ function latestEntries(logRows, maxWeek) {
  * Plan the Session for settings.week + 1 from Program + Log.
  * settings: {week (the week just finished), rirLadder, repMin, repMax}
  * Exercises logged this week progress; ones last logged earlier repeat that weight;
- * ones never logged fall back to Program's start weight.
+ * ones never logged get a blank weight (typed in Actual Weight).
  * Feedback adds: maintenance sets (tendon) and Flags text (maintenance, technique check, swap).
  * Deload (Deload.gs) adds: stall flags per exercise and a deload recommendation in the summary;
  * deload weeks in the Log are ignored (progression resumes from the last working week).
@@ -301,7 +301,7 @@ function completeWeek(opts) {
       + ' exercises stalled). Pick "Deload this week" in the Settings Action list to convert this week.');
   }
   if (s.carry.length) notes.push('Not logged this week, repeated: ' + s.carry.join(', ') + '.');
-  if (s.fresh.length) notes.push('No log history, Program start weight: ' + s.fresh.join(', ') + '.');
+  if (s.fresh.length) notes.push('No log history, type the weight in Actual Weight: ' + s.fresh.join(', ') + '.');
   if (plan.unknown.length) notes.push('Not in Exercise Map: ' + plan.unknown.join(', ') + '.');
   notes = notes.concat(plan.warnings);
   setStatus(ss, notes.join(' '));

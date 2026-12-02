@@ -24,7 +24,7 @@ function shortfallCheck(logRow, range, cfg) {
   if (!n) return null;
   var sets = toPosInt(logRow[SESSION_COLS.SETS], n);
   var recWeight = parseNumber(logRow[SESSION_COLS.REC_WEIGHT]);
-  if (recWeight === null || recWeight <= 0) recWeight = weight;   // week 1 with no Start Weight: judge the reps at the weight used
+  if (recWeight === null || recWeight <= 0) recWeight = weight;   // week 1 (no recommended weight): judge the reps at the weight used
   var ratio = (weight * sum) / (recWeight * repTarget * sets);
   var reps = sum / n;
   var rir = parseNumber(logRow[SESSION_COLS.ACTUAL_RIR]);

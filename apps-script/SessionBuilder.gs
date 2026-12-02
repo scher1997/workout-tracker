@@ -15,6 +15,30 @@ function parseRirLadder(value) {
   return ladder.length ? ladder : DEFAULTS.rirLadder.slice();
 }
 
+/**
+ * Target RIR ladder for a mesocycle of `weeks` working weeks: DEFAULTS.rirTop down to DEFAULTS.rirBottom in even
+ * steps, rounded, so it never rises week to week. 4 -> 3,2,1,0; 5 -> 3,2,2,1,0; 7 -> 3,3,2,2,1,1,0; 1 -> 3.
+ */
+function rirLadderFor(weeks) {
+  var n = Math.max(1, Math.round(Number(weeks) || 1));
+  var top = DEFAULTS.rirTop, bottom = DEFAULTS.rirBottom;
+  var out = [];
+  for (var i = 0; i < n; i++) out.push(n === 1 ? top : Math.round(top - (top - bottom) * i / (n - 1)));
+  return out;
+}
+
+/** Status warning for a typed ladder: not one value per week, or a week that rises. '' when it is fine. */
+function ladderProblems(ladder, weeks) {
+  var problems = [];
+  if (ladder.length !== weeks) problems.push(ladder.length + ' value(s) for ' + weeks + ' week(s)');
+  for (var i = 1; i < ladder.length; i++) {
+    if (ladder[i] > ladder[i - 1]) { problems.push('week ' + (i + 1) + ' goes up (' + ladder[i - 1] + ' to ' + ladder[i] + ')'); break; }
+  }
+  if (!problems.length) return '';
+  return 'Check "Target RIR by week": ' + problems.join(', ') + '. It needs one value per working week and should never go up'
+    + ' (for ' + weeks + ' weeks, e.g. ' + rirLadderFor(weeks).join(',') + ').';
+}
+
 /** Target RIR for a 1-based week; weeks past the ladder reuse its last entry. */
 function rirForWeek(ladder, week) {
   var idx = Math.min(Math.max(week, 1), ladder.length) - 1;
@@ -37,16 +61,27 @@ function overrideKey(day, exercise) {
   return normalizeName(day) + '|' + normalizeName(exercise);
 }
 
+/** planSessionRows overrides that only set a weight: weights[i] for programRows[i] (blank or missing = none). */
+function weightOverrides(programRows, weights) {
+  var out = {};
+  programRows.forEach(function (r, i) {
+    var w = parseNumber(weights[i]);
+    var key = overrideKey(r[0], r[1]);
+    if (w !== null && !out[key]) out[key] = { weight: w };
+  });
+  return out;
+}
+
 /** Rep range of a Program row: row values, else Settings defaults; reversed ranges are swapped. */
 function rowRepRange(r, settings, ov) {
   ov = ov || {};
-  var min = ov.repMin != null ? ov.repMin : (parseNumber(r[4]) || settings.repMin);
-  var max = ov.repMax != null ? ov.repMax : (parseNumber(r[5]) || settings.repMax);
+  var min = ov.repMin != null ? ov.repMin : (parseNumber(r[3]) || settings.repMin);
+  var max = ov.repMax != null ? ov.repMax : (parseNumber(r[4]) || settings.repMax);
   return min > max ? { min: max, max: min, swapped: true } : { min: min, max: max, swapped: false };
 }
 
 /**
- * programRows: [[day, exercise, sets, startWeight, repMin, repMax], ...]
+ * programRows: [[day, exercise, sets, repMin, repMax], ...]  (no weight: it comes from overrides, else stays blank)
  * settings:    {week, rirLadder, repMin, repMax, rirWeek?, cardioRows?}  (rirWeek: the ladder position, default week; see workingWeekNumber;
  *              cardioRows: Program H:N rows, merged into the result by Cardio.gs)
  * overrides:   optional {overrideKey: {weight, sets, repMin, repMax, repTarget, rir, flags}}
@@ -78,7 +113,7 @@ function planSessionRows(programRows, lookup, settings, overrides) {
     if (range.swapped) out.warnings.push(where + ': Rep Min above Rep Max, swapped');
     var repMin = range.min, repMax = range.max;
 
-    var weight = ov.weight != null ? ov.weight : parseNumber(r[3]);
+    var weight = ov.weight != null ? ov.weight : null;   // week 1 / never logged: blank, typed in Actual Weight
     var repTarget = ov.repTarget != null ? ov.repTarget : repMin;
 
     var muscle = lookup[normalizeName(exercise)];
@@ -223,6 +258,7 @@ function writeSession(session, rows) {
  * Rebuild the Session tab for the current week.
  * opts.interactive (default true): ask before overwriting entered data. From the
  * phone checkbox trigger no dialog is possible, so it refuses instead.
+ * opts.overrides (optional, planSessionRows shape): e.g. the weights Start New Mesocycle carries into week 1.
  */
 function buildSession(opts) {
   var interactive = !opts || opts.interactive !== false;
@@ -244,7 +280,7 @@ function buildSession(opts) {
 
   var log = ss.getSheetByName(TABS.LOG);
   settings.rirWeek = workingWeekNumber(log ? readLogRows(log) : [], settings.week);   // earlier deload weeks use no ladder step
-  var plan = planSessionRows(progRows, buildMuscleLookup(mapRows), settings);
+  var plan = planSessionRows(progRows, buildMuscleLookup(mapRows), settings, opts && opts.overrides);
   if (!plan.rows.length) {
     setStatus(ss, 'Program has no exercises. Add rows to Program, then build again.');
     return;

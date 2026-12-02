@@ -59,7 +59,7 @@ function runMuscleSummaryTests() {
   check('hand count, primary only: Zorceps 3+2, Wibbles 4, Plonks 2, others 0',
     byName(p0), { Zorceps: [5], Wibbles: [4], Plonks: [2], Forezorks: [0], Shoulderz: [0] });
   check('total row = 11 sets', p0.grid[p0.grid.length - 1], ['Total', 11]);
-  check('header row and mesocycle row', [p0.grid[0], p0.grid[1]], [['Muscle Group', 1], ['Mesocycle', 'Meso 1']]);
+  check('header row and mesocycle row', [p0.grid[0], p0.grid[1]], [['Week', 1], ['Mesocycle', 'Meso 1']]);
   check('grid is rectangular', p0.grid.every(function (r) { return r.length === 2; }), true);
 
   // Secondary / tertiary: curl 5 sets, press 4 sets, row 2 sets
@@ -114,7 +114,7 @@ function runMuscleSummaryTests() {
   var archBody = archiveRows(prev, 'Meso 1', 0);
   var current = [logRow(1, 'Mon', 'Zork Curl', 22.5, [10, 10, 10, 10], { MUSCLE: 'Zorceps' })];
   var merged = planMuscleSummary(historyFacts(archBody, current, 'Meso 2'), map, none);
-  check('Archive + Log: weeks continue (1, 2, then 3)', [merged.grid[0], byName(merged).Zorceps], [['Muscle Group', 1, 2, 3], [3, 2, 4]]);
+  check('Archive + Log: weeks continue (1, 2, then 3)', [merged.grid[0], byName(merged).Zorceps], [['Week', 1, 2, 3], [3, 2, 4]]);
   check('mesocycle row labels each week, deload marked', merged.grid[1], ['Mesocycle', 'Meso 1', 'Meso 1 · Deload', 'Meso 2']);
   check('Log already archived under this label is not counted twice',
     byName(planMuscleSummary(historyFacts(archBody, prev, 'Meso 1'), map, none)).Zorceps, [3, 2]);
@@ -122,7 +122,7 @@ function runMuscleSummaryTests() {
   check('a skipped week is a column of zeros', [gap.weeks, byName(gap).Zorceps], [[1, 2, 3], [1, 0, 2]]);
   var empty = planMuscleSummary([], map, none);
   check('no history: muscles listed, no week columns',
-    [empty.weeks, empty.grid[0], empty.muscles.length, empty.grid.slice(-1)[0]], [[], ['Muscle Group'], 5, ['Total']]);
+    [empty.weeks, empty.grid[0], empty.muscles.length, empty.grid.slice(-1)[0]], [[], ['Week'], 5, ['Total']]);
   check('volume measure: weight x reps (20 x 27 + 15 x 20 = 840)', byName(planMuscleSummary(f1, map, none, 'volume')).Zorceps, [840]);
   check('caption names what is counted',
     [countingCaption(none).indexOf('primary.') > -1, countingCaption(both).indexOf('secondary x0.5 + tertiary x0.25') > -1], [true, true]);
@@ -210,7 +210,7 @@ function muscleSummarySheetTests(ss, check, h) {
     h.enter(4, { S1: 10, S2: 10 });
     completeSession({ interactive: false });   // refreshes the summary through its hook
     var p = pivot();
-    check('summary: A1 and week header', [p.header[0], p.header[1]], ['Muscle Group', 1]);
+    check('summary: A1 and week header', [p.header[0], p.header[1]], ['Week', 1]);
     check('summary: hand count Biceps 3+2, Chest 4, Back 0, Total 9',
       [p.rows['Zz Biceps'], p.rows['Zz Chest'], p.rows['Zz Back'], p.rows[SUMMARY.totalLabel]], [[5], [4], [0], [9]]);
     check('summary: secondary/tertiary muscles listed at zero while the options are off',
@@ -246,7 +246,7 @@ function muscleSummarySheetTests(ss, check, h) {
     h.enter(6, { S1: 10, S2: 10 });           // ZZ Later (not in the map yet), 2 sets
     completeSession({ interactive: false });
     p = pivot();
-    check('summary: week 2 column added, Adductors 3', [p.header.slice(0, 3), p.rows.Adductors], [['Muscle Group', 1, 2], [0, 3]]);
+    check('summary: week 2 column added, Adductors 3', [p.header.slice(0, 3), p.rows.Adductors], [['Week', 1, 2], [0, 3]]);
     check('summary: unmapped exercise lands in the unknown row', p.rows[UNKNOWN_MUSCLE], [0, 2]);
     setMap([['ZZ Curl', 'Zz Biceps', 'Zz Forearms', ''], ['ZZ Press', 'Zz Chest', 'Zz Triceps', 'Zz Shoulders'],
       ['ZZ Row', 'Zz Back', 'Zz Biceps', ''], ['ZZ Adductor', 'Adductors', '', ''], ['ZZ Later', 'Zz Glutes', '', '']]);

@@ -63,8 +63,8 @@ function runSessionLayoutTests() {
     ['=AND($P2<>"",$P2=$I2)', '=AND($Q2<>"",$Q2=$F2)', '=AND($K2<>"",$K2=$H2)', '=AND($L2<>"",$L2=$H2)',
      '=AND($M2<>"",$M2=$H2)', '=AND($N2<>"",$N2=$H2)', '=AND($O2<>"",$O2=$H2)']);
   check('column letters', [colLetter(1), colLetter(26), colLetter(27), colLetter(52)], ['A', 'Z', 'AA', 'AZ']);
-  check('layout: Exercise is the one frozen column (Week and Day hidden), Rep Range / Rep Target hidden',
-    [SESSION_FROZEN_COLS, SESSION_HIDDEN_COLS], [3, [1, 2, 7, 8]]);
+  check('layout: Exercise is the one frozen column (Week and Day hidden), Rec Weight / Rep Range / Rep Target hidden',
+    [SESSION_FROZEN_COLS, SESSION_HIDDEN_COLS], [3, [1, 2, 6, 7, 8]]);
 
   // A soreness change moves Target RIR; a default Actual RIR follows, a typed one stays
   var base = function (actualRir) {
@@ -104,11 +104,11 @@ function sessionLayoutSheetTests(ss, check, h) {
     var targetRir = rirForWeek(readSettings(ss).rirLadder, 1);
 
     // Layout
-    check('sessions: Exercise is the one frozen column, Week / Day / Rep Range / Rep Target hidden',
+    check('sessions: Exercise is the one frozen column, Week / Day / Rec Weight / Rep Range / Rep Target hidden',
       [session.getFrozenColumns(), session.getColumnWidth(SESSION_COLS.EXERCISE),
        SESSION_HIDDEN_COLS.map(function (c) { return session.isColumnHiddenByUser(c); }),
        [SESSION_COLS.EXERCISE, SESSION_COLS.S1, SESSION_COLS.ACTUAL_RIR].map(function (c) { return session.isColumnHiddenByUser(c); })],
-      [3, 150, [true, true, true, true], [false, false, false]]);
+      [3, 150, [true, true, true, true, true], [false, false, false]]);
     var rules = session.getConditionalFormatRules();
     check('sessions: gray-while-default rules on the sets, Actual RIR and Actual Weight',
       [rules.map(function (r) { return r.getRanges()[0].getColumn(); }), rules.map(function (r) { return r.getBooleanCondition().getCriteriaValues()[0]; })],
@@ -142,10 +142,11 @@ function sessionLayoutSheetTests(ss, check, h) {
     setCell(8, 'REC_WEIGHT', 50); setCell(8, 'ACTUAL_WEIGHT', 50);
 
     // A fresh build is only defaults: it is not "entered data", a rebuild is not refused, and nothing counts as done
+    var sampleWeights = { interactive: false, overrides: weightOverrides(UPPER_LOWER_PROGRAM, UPPER_LOWER_WEIGHTS) };
     clearBody(session, SESSION_HEADERS.length);
-    buildSession({ interactive: false });
+    buildSession(sampleWeights);
     check('fresh build: defaults only, so not "entered data"', sessionHasUserInput(session), false);
-    buildSession({ interactive: false });
+    buildSession(sampleWeights);
     check('fresh build: building again is not refused', status().indexOf('Not rebuilt') > -1, false);
     check('fresh build: no exercise is done and none is unfinished',
       [countUnlogged(ss), weekGaps(readSessionBody(session)).unfinished.length, weekGaps(readSessionBody(session)).notDone.length], [0, 0, 12]);

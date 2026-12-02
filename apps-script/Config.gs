@@ -15,14 +15,17 @@ var TABS = {
   TRENDS: 'Trends'
 };
 
-var PROGRAM_HEADERS = ['Day', 'Exercise', 'Sets', 'Start Weight', 'Rep Min', 'Rep Max'];
+// No weight column: week 1 weights are typed in Sessions > Actual Weight; later weeks come from the Log.
+// A workbook still on the old six columns (Start Weight in D) is converted by Set up workbook (migrateProgramStartWeight).
+var PROGRAM_HEADERS = ['Day', 'Exercise', 'Sets', 'Rep Min', 'Rep Max'];
+var LEGACY_PROGRAM_HEADERS = ['Day', 'Exercise', 'Sets', 'Start Weight', 'Rep Min', 'Rep Max'];
 // Program Exercise column (B): sized from the longest exercise name in the default program (ProgramTemplates.gs):
 // characters x pxPerChar + padding. Set up workbook only ever widens it.
 var PROGRAM_EXERCISE_COL = { col: 2, pxPerChar: 7, padding: 16 };
 
 // Cardio (Cardio.gs): an optional block on the Program tab, columns H:N (G stays blank), one row per cardio session.
-// Whole minutes and whole RPE. Goal Min / Goal RPE are where progression stops; blank = hold. PROGRAM_HEADERS stays six
-// columns wide, so everything that reads Program A:F is untouched.
+// Whole minutes and whole RPE. Goal Min / Goal RPE are where progression stops; blank = hold. The block stays at H even
+// though the lifting plan is A:E now (F and G blank), so a cardio block already on a Program tab does not move.
 var CARDIO_PROGRAM_COL = 8;
 var CARDIO_PROGRAM_HEADERS = ['Day', 'Activity', 'Min', 'RPE', 'Goal Min', 'Goal RPE', 'Description'];
 var CARDIO = {
@@ -74,9 +77,10 @@ var SESSION_BLANK_COLOR = '#ffffff';
 // cells keep room on a phone), and the gray of an Actual RIR / Actual Weight that still equals its recommendation.
 // Sheets can only freeze from the left, so Week and Day are hidden (still in the data) and Exercise is the one column in view.
 // Rep Range and Rep Target are hidden too: the prefilled sets show the target, and the gray look compares against it.
+// Rec Weight is hidden as well: Actual Weight shows the recommendation (prefilled, gray), blank in week 1 where you type it.
 var SESSION_FROZEN_COLS = SESSION_COLS.EXERCISE;
 var SESSION_FROZEN_WIDTHS = [[SESSION_COLS.EXERCISE, 150]];
-var SESSION_HIDDEN_COLS = [SESSION_COLS.WEEK, SESSION_COLS.DAY, SESSION_COLS.REP_RANGE, SESSION_COLS.REP_TARGET];
+var SESSION_HIDDEN_COLS = [SESSION_COLS.WEEK, SESSION_COLS.DAY, SESSION_COLS.REC_WEIGHT, SESSION_COLS.REP_RANGE, SESSION_COLS.REP_TARGET];
 // An exercise is done once all of these are filled in (Pump, Tendon, Connection).
 var SESSION_RATING_COLS = [SESSION_COLS.PUMP, SESSION_COLS.TENDON, SESSION_COLS.CONNECTION];
 var ACTUAL_DEFAULT_COLOR = '#9aa0a6';
@@ -212,7 +216,9 @@ var DELOAD = {
 var DEFAULTS = {
   week: 1,
   mesoWeeks: 7,   // working weeks; the deload week comes after (week 8)
-  rirLadder: [3, 2, 1, 0],
+  rirLadder: [3, 2, 1, 0],   // fallback when the Settings ladder cell is unreadable
+  rirTop: 3,                 // rirLadderFor(): first week's Target RIR...
+  rirBottom: 0,              // ...and the last week's; the weeks between step down evenly, never up
   repMin: 8,
   repMax: 12,
   sets: 3
@@ -231,7 +237,7 @@ var UNKNOWN_MUSCLE = '?? not in Exercise Map';
 var SUMMARY = {
   secondaryWeight: 0.5,    // default share of a set credited to a secondary muscle (Settings > Preferences overrides)
   tertiaryWeight: 0.25,    // same for tertiary
-  headerLabel: 'Muscle Group',
+  headerLabel: 'Week',                          // A1: row 1 holds the week numbers, column A the muscle groups
   mesoRowLabel: 'Mesocycle',
   totalLabel: 'Total',
   deloadSuffix: ' · Deload',
@@ -250,6 +256,6 @@ var TRENDS_LAYOUT = {
 
 // Fallback Program written by Set up workbook when Program has no exercises and the Exercise Map lacks the first program
 // template's exercises (ProgramTemplates.gs): the Exercise Map rows, in map order, split evenly across these days.
-// Start Weight and rep range stay blank (Settings defaults apply). Edit the Program tab, not this.
+// Rep range stays blank (Settings defaults apply). Edit the Program tab, not this.
 // A brand-new Exercise Map tab is filled from the exercise library (ExerciseLibrary.gs); edit the tab, not the library.
 var SEED_PROGRAM = { days: ['Mon', 'Wed', 'Fri'], sets: 3 };

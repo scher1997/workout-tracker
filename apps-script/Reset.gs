@@ -44,7 +44,7 @@ function resetForNewUser(opts) {
     put('WEEK', DEFAULTS.week);
     put('MESO_NAME', 'Meso 1');
     put('MESO_WEEKS', DEFAULTS.mesoWeeks);
-    put('RIR_LADDER', DEFAULTS.rirLadder.join(','));
+    put('RIR_LADDER', rirLadderFor(DEFAULTS.mesoWeeks).join(','));
     put('REP_MIN', DEFAULTS.repMin);
     put('REP_MAX', DEFAULTS.repMax);
     put('ACTION', SETTINGS_ACTIONS.NONE);

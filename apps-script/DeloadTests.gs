@@ -25,8 +25,8 @@ function runDeloadTests() {
   var press = function (week, weight, reps, fb) { return logRow(week, 'Tue', 'Wibble Press', weight, [reps, reps, reps], fb); };
   var key = overrideKey('Mon', 'Zork Curl');
   var streak = function (rows) { return exerciseStallStreak(exerciseHistory(rows, key, 99)); };
-  var prog = [['Mon', 'Zork Curl', 3, 15, 8, 12]];
-  var prog2 = [['Mon', 'Zork Curl', 3, 15, 8, 12], ['Tue', 'Wibble Press', 3, 40, 8, 12]];
+  var prog = [['Mon', 'Zork Curl', 3, 8, 12]];
+  var prog2 = [['Mon', 'Zork Curl', 3, 8, 12], ['Tue', 'Wibble Press', 3, 8, 12]];
   var settingsFor = function (week, deload) {
     return { week: week, rirLadder: ladder, repMin: 8, repMax: 12, deload: !!deload };
   };
@@ -44,9 +44,9 @@ function runDeloadTests() {
   check('deload week: no weight increase even at 15+ reps', [cell(plan([curl(1, 20, 15)], 1, prog, true), 'REC_WEIGHT')], [20]);
   check('deload week: reps clamped into range', [cell(plan([curl(1, 20, 5)], 1, prog, true), 'REP_TARGET')], [8]);
   var fresh = plan([], 1, prog, true);
-  check('deload week: never-logged uses Program weight, half sets',
-    [cell(fresh, 'REC_WEIGHT'), cell(fresh, 'SETS'), cell(fresh, 'RIR'), fresh.summary.fresh.length], [15, 2, DELOAD.rir, 1]);
-  check('deload week: one set stays one', cell(plan([curl(1, 20, 10)], 1, [['Mon', 'Zork Curl', 1, 15, 8, 12]], true), 'SETS'), 1);
+  check('deload week: never-logged gets a blank weight, half sets',
+    [cell(fresh, 'REC_WEIGHT'), cell(fresh, 'SETS'), cell(fresh, 'RIR'), fresh.summary.fresh.length], ['', 2, DELOAD.rir, 1]);
+  check('deload week: one set stays one', cell(plan([curl(1, 20, 10)], 1, [['Mon', 'Zork Curl', 1, 8, 12]], true), 'SETS'), 1);
   check('deload week: tendon-bad exercise also deloads with weight held',
     [cell(plan([curl(1, 20, 10, { TENDON: 'bad' })], 1, prog, true), 'SETS'), cell(plan([curl(1, 20, 10, { TENDON: 'bad' })], 1, prog, true), 'REC_WEIGHT')], [2, 20]);
   check('deload week: summary lists the exercise and has every bucket', [d.summary.deload.length, d.summary.increase, d.summary.stalled], [1, [], []]);

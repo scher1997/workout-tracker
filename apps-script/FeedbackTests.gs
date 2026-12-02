@@ -20,7 +20,7 @@ function runFeedbackTests() {
     Object.keys(fb || {}).forEach(function (k) { r[SESSION_COLS[k]] = fb[k]; });
     return r;
   };
-  var prog = [['Mon', 'Zork Curl', 3, 15, 8, 12]];
+  var prog = [['Mon', 'Zork Curl', 3, 8, 12]];
   var plan = function (log, week, program) {
     return planNextWeek(program || prog, log, lookup, { week: week || 1, rirLadder: ladder, repMin: 8, repMax: 12 });
   };
@@ -53,7 +53,7 @@ function runFeedbackTests() {
      cell(plan([logRow(1, 'Mon', 'Zork Curl', 20, [15, 15, 15], { TENDON: 'bad' })]), 'SETS')], [20, 2]);
   check('tendon bad: pump none does not push reps', cell(plan([logRow(1, 'Mon', 'Zork Curl', 20, [10, 10, 10], { TENDON: 'bad', PUMP: 'none' })]), 'REP_TARGET'), 10);
   check('tendon bad: one-set exercise stays at 1', cell(plan([logRow(1, 'Mon', 'Zork Curl', 20, [10], { TENDON: 'bad' })], 1,
-    [['Mon', 'Zork Curl', 1, 15, 8, 12]]), 'SETS'), 1);
+    [['Mon', 'Zork Curl', 1, 8, 12]]), 'SETS'), 1);
   check('tendon bad twice: still maintenance, sets not cumulative',
     cell(plan([logRow(1, 'Mon', 'Zork Curl', 20, [10, 10, 10], { TENDON: 'bad' }), logRow(2, 'Mon', 'Zork Curl', 20, [10, 10], { TENDON: 'bad' })], 2), 'SETS'), 2);
   ['neutral', 'good', ''].forEach(function (t) {
@@ -85,7 +85,7 @@ function runFeedbackTests() {
   var both = plan([logRow(1, 'Mon', 'Zork Curl', 20, [10, 10, 10], { CONNECTION: 'not at all', TENDON: 'bad' })]);
   check('flags combine with " | "', cell(both, 'FLAGS'), FEEDBACK.flags.maintain + ' | ' + FEEDBACK.flags.technique);
   check('connection: tracked per exercise',
-    [plan([miss(1)], 1, [['Mon', 'Zork Curl', 3, 15, 8, 12], ['Mon', 'Wibble Press', 3, 40, 8, 12]]).rows[1][SESSION_COLS.FLAGS - 1]], ['']);
+    [plan([miss(1)], 1, [['Mon', 'Zork Curl', 3, 8, 12], ['Mon', 'Wibble Press', 3, 8, 12]]).rows[1][SESSION_COLS.FLAGS - 1]], ['']);
 
   // Flags helper
   check('flag segment: add, replace, remove', [
@@ -96,8 +96,8 @@ function runFeedbackTests() {
   // 4d: soreness
   var sess = function (week) {
     return planSessionRows([
-      ['Mon', 'Zork Curl', 3, 15, 8, 12], ['Mon', 'Zork Row', 4, 15, 8, 12],
-      ['Mon', 'Wibble Press', 3, 40, 8, 12], ['Wed', 'Zork Curl', 3, 15, 8, 12]
+      ['Mon', 'Zork Curl', 3, 8, 12], ['Mon', 'Zork Row', 4, 8, 12],
+      ['Mon', 'Wibble Press', 3, 8, 12], ['Wed', 'Zork Curl', 3, 8, 12]
     ], lookup, { week: week, rirLadder: ladder, repMin: 8, repMax: 12 }).rows;
   };
   var sore = function (rows, idx, value) { rows[idx][SESSION_COLS.SORENESS - 1] = value; return rows; };

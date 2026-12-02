@@ -1,8 +1,7 @@
 /**
  * ProgramTemplates.gs — ready-made programs that Workout > Load program writes into the Program tab.
  * Each day lists its exercises in superset pairs (rows 1+2, 3+4, ...): muscles that don't compete.
- * Rows are [Exercise, Sets, Start Weight, Rep Min, Rep Max] (Program columns C:F). A blank Start Weight ('') means
- * "type the weight you use in Actual Weight in week 1".
+ * Rows are [Exercise, Sets, Rep Min, Rep Max]. There is no weight: in week 1 you type the weight you use in Actual Weight.
  * Every exercise name must exist in the exercise library (a test checks it). focus = 'upper' or 'lower' (a test checks the muscles;
  * an upper day may also hold abs and spine work). Add another program by adding an entry to PROGRAM_TEMPLATES.
  */
@@ -11,30 +10,30 @@ var PROGRAM_TEMPLATES = [
     name: 'Upper/Lower 4-day',
     days: [
       { day: 'Mon', focus: 'lower', rows: [   // Lower A
-        ['Leg Extension', 4, 165, 4, 10], ['Seated Calf Machine', 3, 220, 5, 12],
-        ['Leg Press', 3, 300, 6, 12], ['Weighted GHD Back Extension (Pad High)', 3, 10, 8, 12],
-        ['Weighted GHD Sit-Up', 3, 10, 10, 15], ['Seated Leg Curl', 3, 200, 5, 10],
-        ['Cable Trunk Rotation', 3, 45, 4, 10], ['Cable Hip Airplane', 3, 45, 4, 10]
+        ['Leg Extension', 4, 4, 10], ['Seated Calf Machine', 3, 5, 12],
+        ['Leg Press', 3, 6, 12], ['Weighted GHD Back Extension (Pad High)', 3, 8, 12],
+        ['Weighted GHD Sit-Up', 3, 10, 15], ['Seated Leg Curl', 3, 5, 10],
+        ['Cable Trunk Rotation', 3, 4, 10], ['Cable Hip Airplane', 3, 4, 10]
       ] },
       { day: 'Tue', focus: 'upper', rows: [   // Upper A
-        ['Machine Chest Press', 3, 160, 4, 8], ['Machine Lat Pulldown', 3, 175, 4, 10],
-        ['Machine High Row', 2, 275, 8, 12], ['Pec Deck Fly', 2, 145, 8, 12],
-        ['EZ-Bar Preacher Curl', 3, 50, 6, 12], ['Overhead Dumbbell Triceps Extension', 3, 30, 6, 12],
-        ['Cable Crunch', 3, 90, 10, 15], ['Cable Lateral Raise', 3, 17.5, 6, 10],
-        ['Barbell Jefferson Curl', 3, 45, 7, 15]
+        ['Machine Chest Press', 3, 4, 8], ['Machine Lat Pulldown', 3, 4, 10],
+        ['Machine High Row', 2, 8, 12], ['Pec Deck Fly', 2, 8, 12],
+        ['EZ-Bar Preacher Curl', 3, 6, 12], ['Overhead Dumbbell Triceps Extension', 3, 6, 12],
+        ['Cable Crunch', 3, 10, 15], ['Cable Lateral Raise', 3, 6, 10],
+        ['Barbell Jefferson Curl', 3, 7, 15]
       ] },
       { day: 'Thu', focus: 'lower', rows: [   // Lower B
-        ['GHD Reverse Crunch', 2, 185, 6, 12], ['GHD Side Bend', 2, 185, 6, 12],
-        ['Romanian Deadlift', 3, 185, 6, 12], ['Copenhagen Raise', 3, 25, 6, 12],
-        ['Smith Machine Bulgarian Split Squat', 3, 75, 6, 12], ['B-Stance Smith Machine Hip Thrust', 3, 135, 6, 15],
-        ['Seated Calf Machine', 3, 185, 10, 20], ['Kettlebell Hip Airplane', 3, 45, 6, 12]
+        ['GHD Reverse Crunch', 2, 6, 12], ['GHD Side Bend', 2, 6, 12],
+        ['Romanian Deadlift', 3, 6, 12], ['Copenhagen Raise', 3, 6, 12],
+        ['Smith Machine Bulgarian Split Squat', 3, 6, 12], ['B-Stance Smith Machine Hip Thrust', 3, 6, 15],
+        ['Seated Calf Machine', 3, 10, 20], ['Kettlebell Hip Airplane', 3, 6, 12]
       ] },
       { day: 'Fri', focus: 'upper', rows: [   // Upper B
-        ['Incline Dumbbell Press', 3, 60, 8, 12],
-        ['Incline Dumbbell Row', 3, 60, 8, 15], ['Machine Lateral Raise', 3, 115, 6, 10],
-        ['Pullup', 3, 185, 8, 12], ['Dip (Tricep Focused)', 3, 185, 10, 20],
-        ['Incline Dumbbell Curl', 3, 30, 6, 10], ['Triceps Bar Pushdown', 3, 55, 8, 12],
-        ['Smith Machine Side Bend', 3, 135, 6, 12], ['GHD Back Extension (Pad High)', 3, 185, 8, 15]
+        ['Incline Dumbbell Press', 3, 8, 12],
+        ['Incline Dumbbell Row', 3, 8, 15], ['Machine Lateral Raise', 3, 6, 10],
+        ['Pullup', 3, 8, 12], ['Dip (Tricep Focused)', 3, 10, 20],
+        ['Incline Dumbbell Curl', 3, 6, 10], ['Triceps Bar Pushdown', 3, 8, 12],
+        ['Smith Machine Side Bend', 3, 6, 12], ['GHD Back Extension (Pad High)', 3, 8, 15]
       ] }
     ],
     // Optional cardio, Program H:N order: Day, Activity, Min, RPE, Goal Min, Goal RPE, Description. RPE is the work-bout effort.
@@ -55,11 +54,11 @@ function findProgramTemplate(name) {
   return null;
 }
 
-/** Program rows (PROGRAM_HEADERS order: Day, Exercise, Sets, Start Weight, Rep Min, Rep Max) for a template. */
+/** Program rows (PROGRAM_HEADERS order: Day, Exercise, Sets, Rep Min, Rep Max) for a template. */
 function templateProgramRows(template) {
   var out = [];
   template.days.forEach(function (d) {
-    d.rows.forEach(function (r) { out.push([d.day, r[0], r[1], r[2], r[3], r[4]]); });
+    d.rows.forEach(function (r) { out.push([d.day, r[0], r[1], r[2], r[3]]); });
   });
   return out;
 }
@@ -127,7 +126,7 @@ function loadProgramTemplate(opts) {
   var built = String(ss.getSheetByName(TABS.SETTINGS).getRange(SETTINGS_ROWS.STATUS, 2).getValue());
   var done = 'Program "' + template.name + '" loaded (' + rows.length + ' exercises over ' + template.days.length + ' days'
     + (cardio.length ? ', ' + cardio.length + ' cardio sessions' : '') + '). '
-    + built + (rows.some(function (r) { return r[3] === ''; }) ? ' Where Start Weight is blank, enter the weight you use in Actual Weight.' : '');
+    + built + ' Week 1: type the weight you use in Actual Weight.';
   setStatus(ss, done);
   ss.toast('Program "' + template.name + '" loaded', 'Workout Tracker', 6);
   return { ok: true, rows: rows.length };

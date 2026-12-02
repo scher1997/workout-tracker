@@ -68,13 +68,17 @@ function runSheetTests(part) {
     var exA = mapRows[0][0], exB = mapRows[1][0];
     var muscleA = mapRows[0][1], muscleB = mapRows[1][1];
 
+    // Fixture rows are [Day, Exercise, Sets, week-1 weight, Rep Min, Rep Max]. Program has no weight column, so the weight
+    // stands in for what the lifter would type in week 1: buildAndRead builds with it as an override.
+    var week1Weights = {};
     var writeProgram = function (rows) {
-      clearBody(program, PROGRAM_HEADERS.length);
-      program.getRange(2, 1, rows.length, PROGRAM_HEADERS.length).setValues(rows);
+      clearBody(program, LEGACY_PROGRAM_HEADERS.length);
+      program.getRange(2, 1, rows.length, PROGRAM_HEADERS.length).setValues(dropStartWeightColumn(rows));
+      week1Weights = weightOverrides(rows, rows.map(function (r) { return r[3]; }));
     };
     var buildAndRead = function () {
       clearBody(session, SESSION_HEADERS.length);
-      buildSession({ interactive: false });
+      buildSession({ interactive: false, overrides: week1Weights });
       return rowsOf(session, SESSION_HEADERS.length);
     };
     var enterOnly = function (r, vals) {
@@ -129,6 +133,9 @@ function runSheetTests(part) {
       // 15. Pass 14: cardio rows in Sessions, the Program cardio block (CardioTests.gs)
       cardioSheetTests(ss, check, helpers);
       lap('cardio');
+      // 16. Usage fixes: Program without a weight column (migration), the RIR ladder from Mesocycle length (UsageFixTests.gs)
+      usageFixSheetTests(ss, check, helpers);
+      lap('usage fixes');
     }
   } catch (e) {
     // The first stack lines say which test function threw (an error message alone does not)
