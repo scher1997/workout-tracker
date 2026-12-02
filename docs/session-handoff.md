@@ -42,7 +42,7 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
   `rirRepChange`, `rirFlag` in Rollover.gs; thresholds in PROGRESSION). 1 under -> reps held, 2+ under -> one fewer, no weight
   raise at Rep Max unless on target; 2+ easier -> +2. Flags `RIR: N under target...` + a Status line. Tests: EffortTests.gs;
   pure 451, mock 232. Root README.md added for GitHub. Start Here text changed: clear Start Here A1, then Set up workbook.
-- Open: the Rep Max weight/rep guess (`docs/aspirations.md`).
+- Open: the Rep Max weight/rep guess, and a review of hiding Rec Weight after real use (both in `docs/aspirations.md`).
 
 ## Built on 2026-11-08
 - Default Upper/Lower program = the user's own (Mon lower, Tue upper, Thu lower, Fri upper; 34 rows with their Start Weights;

@@ -43,3 +43,17 @@ gap <= 0 -> progress as now (+1, or +2 when Actual RIR >= Target + 2); gap = 1 -
 bump; the lower ladder RIR next week already makes it harder); gap >= 2 -> reps -1 (floor Rep Min; under Rep Min the
 short-week weight drop applies). The Rep Max weight jump only when gap <= 0. Pump only adds its extra rep when RIR was on
 target. Tendon "bad" still overrides everything.
+
+## Revisit: hiding Rec Weight on Sessions (raised 2026-12-02, after some real use)
+Rec Weight was hidden on 2026-12-02 (Actual Weight shows the recommendation, prefilled and gray). Revisit once the user has
+trained with it for a while and gathered feedback. The concern: as a lifter you may want to see what you are supposed to
+lift so the Rep Target makes sense, and only change Actual Weight when the machine or the plates did not allow it. Once
+Actual Weight is typed over, the recommendation is no longer visible anywhere on the row.
+Questions for the review:
+- Unhide Rec Weight (one line: drop it from `SESSION_HIDDEN_COLS`, Config.gs), or keep it hidden and show the
+  recommendation another way (e.g. a note or the Flags text when Actual Weight differs)?
+- Week 1 has no recommendation, so a visible Rec Weight would be blank there; is that confusing?
+- Next-week planning should use the actual reps and the actual weight and judge how far off the recommendation they were.
+  Today: progression uses Actual Weight + reps + the RIR gap; Short weeks compares volume done with volume programmed
+  (Rec Weight x Rep Target x Sets). Check whether an explicit "weight changed from the recommendation" signal is wanted
+  (e.g. a lighter machine: volume-match the Rep Target, as the Rec Weight edit hook does).
