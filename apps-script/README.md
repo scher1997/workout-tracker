@@ -247,8 +247,8 @@ Run it after every push that changes layout (a push that adds Settings rows, lik
 Node lives at `C:\Program Files\nodejs`. A new `.gs` file must be added to `gs-tests/gs-files.js`. The mock enforces data
 validation like Sheets does; it does not render charts, enforce protection, or fire onEdit triggers. The full in-Sheet suite
 is about 8,000 Sheets calls and passes Apps Script's 6-minute limit, so it runs in two halves (section times go to
-Extensions > Apps Script > Executions). After the 2026-12 usage fixes and the RIR-gap rule: pure 451, mock 232; the in-Sheet counts are
-confirmed after each push (last confirmed: 133 + 77 on the 2026-11-08 code). The mock total is the in-Sheet total plus 17 checks only
+Extensions > Apps Script > Executions). After the 2026-12 usage fixes and the RIR-gap rule: pure 451, mock 232; in-Sheet 132 + 83
+(confirmed 2026-12-02 on the original workbook). The mock total is the in-Sheet total plus 17 checks only
 the runner can do: setup and its counting defaults, the action lock, recovery of a killed run.
 
 **The sheet tests overwrite Program, Sessions, Log, Archive, Exercise Map and Settings.** Before touching anything they save
