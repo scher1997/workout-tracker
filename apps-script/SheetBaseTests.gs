@@ -105,7 +105,7 @@ function buildFlowSheetTests(ss, check, h) {
   writeProgram([['Mon', exA, 3, 15, 8, 12], ['Tue', exB, 3, 100, 8, 12], ['Wed', exA, 3, 40, 8, 12]]);
   clearBody(logSheet, LOG_HEADERS.length);
   buildAndRead();
-  enter(2, { S1: 12, S2: 12, S3: 12 });   // Rep Max 12 reached -> weight up, reps reset to Rep Min
+  enter(2, { S1: 12, S2: 12, S3: 12 });   // Rep Max 12 reached -> weight up, reps from the e1RM (Rep Min + 1 floor on a 15 lb lift)
   enter(3, { S1: 10, S2: 10, S3: 10 });   // holds weight, +1 rep
   var rolled = completeWeek({ interactive: false });   // row 4 never touched
   var week2 = rowsOf(session, SESSION_HEADERS.length);
@@ -115,8 +115,8 @@ function buildFlowSheetTests(ss, check, h) {
     [[2, 2], [2, 2], [2, 2]]);
   check('rollover: weights 15->17.5, 100 held, never-logged blank (typed in Actual Weight)',
     week2.map(function (r) { return r[SESSION_COLS.REC_WEIGHT - 1]; }), [17.5, 100, '']);
-  check('rollover: rep targets 8 (reset to Rep Min), 11, rep min',
-    week2.map(function (r) { return r[SESSION_COLS.REP_TARGET - 1]; }), [8, 11, 8]);
+  check('rollover: rep targets 9 (Rep Min + 1 floor), 11, rep min',
+    week2.map(function (r) { return r[SESSION_COLS.REP_TARGET - 1]; }), [9, 11, 8]);
   check('rollover: the new week is prefilled with its Rep Target and holds no ratings or notes',
     week2.every(function (r) {
       return r[SESSION_COLS.S1 - 1] === r[SESSION_COLS.REP_TARGET - 1] && r[SESSION_COLS.PUMP - 1] === '' && r[SESSION_COLS.NOTES - 1] === '';

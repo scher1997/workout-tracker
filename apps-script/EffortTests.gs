@@ -36,6 +36,16 @@ function runEffortTests() {
 
   // Rep Max: the weight only goes up when the effort was on target or easier
   check('Rep Max on target -> weight up, reps to Rep Min (unchanged rule)', next(row(100, [12, 12, 12], 2, 2)), ['increase', 105, 8]);
+  // Weight up at Rep Max: the rep target comes from the e1RM at the new weight and next week's Target RIR (repTargetAfterBump)
+  var bump = function (r, nextRir) { var t = nextTarget(r, range, false, nextRir); return [t.action, t.weight, t.repTarget]; };
+  check('bump: 100 x 12 at RIR 1, next RIR 1 -> 105 x 10 (the old rule gave 105 x 8, about RIR 3)', bump(row(100, [12, 12, 12], 1, 1), 1), ['increase', 105, 10]);
+  check('bump: a lower next-week RIR asks for more reps; a higher one bottoms out at Rep Min + 1',
+    [0, 1, 3].map(function (n) { return bump(row(100, [12, 12, 12], 1, 1), n)[2]; }), [11, 10, 9]);
+  check('bump: easier than planned (Actual RIR 3) -> more reps next week', bump(row(100, [12, 12, 12], 2, 3), 2), ['increase', 105, 11]);
+  check('bump: never above Rep Max', bump(row(100, [12, 12, 12], 2, 3), 0)[2], 12);
+  check('bump: light lift, +2.5 lb is a big jump -> Rep Min + 1 floor, never Rep Min', bump(row(15, [12, 12, 12], 2, 2), 1), ['increase', 17.5, 9]);
+  check('bump: blank Actual RIR counts as no reps left', bump(row(100, [12, 12, 12], 2, ''), 1), ['increase', 105, 9]);
+  check('bump: no next-week RIR given (weight-only callers) -> Rep Min', bump(row(100, [12, 12, 12], 1, 1))[2], 8);
   check('Rep Max but 1 harder -> weight held, reps held at Rep Max', next(row(100, [12, 12, 12], 2, 1)), ['hold', 100, 12]);
   check('Rep Max but 2 harder -> weight held, one rep fewer', next(row(100, [12, 12, 12], 3, 1)), ['hold', 100, 11]);
 
@@ -55,6 +65,10 @@ function runEffortTests() {
   check('plan: harder-than-planned exercise is flagged and listed in the summary',
     [plan.rows[0][SESSION_COLS.REP_TARGET - 1], String(plan.rows[0][SESSION_COLS.FLAGS - 1]).indexOf('RIR: 2 under target') === 0, plan.summary.effort],
     [9, true, ['Zork Curl']]);
+  var planUp = planNextWeek([['Mon', 'Zork Curl', 3, 8, 12]], [row(100, [12, 12, 12], 2, 2)], lookup,
+    { week: 1, rirLadder: [3, 2, 1, 0], repMin: 8, repMax: 12 });
+  check('plan: Rep Max reached -> 105 x 10 (e1RM 146.7 at next week\'s ladder RIR 2)',
+    [planUp.rows[0][SESSION_COLS.REC_WEIGHT - 1], planUp.rows[0][SESSION_COLS.REP_TARGET - 1]], [105, 10]);
   var flagged = plan.rows[0][SESSION_COLS.FLAGS - 1];
   check('plan: the effort flag is not read as a deload week', isDeloadFlags(flagged), false);
   return results;

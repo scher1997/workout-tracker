@@ -162,7 +162,7 @@ var PASS8_SETTINGS_ROWS = {
 };
 
 // Rollover rules (Rollover.gs). "Reps" for an exercise = average over the sets entered, rounded.
-// Double progression: reps climb toward the row's Rep Max first; reaching it raises the weight and resets reps to Rep Min.
+// Double progression: reps climb toward the row's Rep Max first; reaching it raises the weight and sets reps from the e1RM (repTargetAfterBump, at least Rep Min + 1).
 var PROGRESSION = {
   increasePct: 0.05,   // weight bump when it is time to go up
   weightStep: 2.5,     // bumps round to the nearest step (lb)

@@ -43,8 +43,13 @@ planned.
 |---|---|---|
 | 2 or more (much harder) | reps done - 1 (not below Rep Min) | weight held |
 | 1 (a bit harder) | reps done (next week's lower RIR already asks for more) | weight held |
-| 0 or -1 (on target) | reps done + 1 (+2 after a "none" pump) | weight +5% (min 2.5 lb), reps back to Rep Min |
-| -2 or less (much easier) | reps done + 2 | weight +5% (min 2.5 lb), reps back to Rep Min |
+| 0 or -1 (on target) | reps done + 1 (+2 after a "none" pump) | weight +5% (min 2.5 lb), reps from the e1RM (below) |
+| -2 or less (much easier) | reps done + 2 | weight +5% (min 2.5 lb), reps from the e1RM (below) |
+
+**After a weight increase** the rep target is not a reset to Rep Min. It is the number of reps that should leave next
+week's Target RIR in the tank at the new weight, estimated from last week's weight, reps and Actual RIR (Epley e1RM).
+It is never below Rep Min + 1 and never above Rep Max. Example: 100 lb x 12 at RIR 1 becomes 105 lb x 10 when next week's
+Target RIR is 1. This is why you should update Actual RIR: the estimate is only as good as the number you log.
 
 Then the secondary signals apply:
 - **Tendon "bad"** overrides everything for safety: weight held, one set fewer, no rep push.

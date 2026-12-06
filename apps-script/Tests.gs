@@ -119,13 +119,13 @@ function runPureTests() {
   check('rollover: own rep range 10-15: 13 reps holds, +1 rep',
     [cell(nextWeek(wide, [logRow(1, 'Mon', 'Dink Raise', 10, [13, 13, 13])]), 'REC_WEIGHT'), cell(nextWeek(wide, [logRow(1, 'Mon', 'Dink Raise', 10, [13, 13, 13])]), 'REP_TARGET')], [10, 14]);
   var wideUp = nextWeek(wide, [logRow(1, 'Mon', 'Dink Raise', 10, [15, 15, 15])]);
-  check('rollover: own rep range 10-15: 15 reps -> weight up, reps reset to 10', [cell(wideUp, 'REC_WEIGHT'), cell(wideUp, 'REP_TARGET')], [12.5, 10]);
+  check('rollover: own rep range 10-15: 15 reps -> weight up, reps at the Rep Min + 1 floor (11)', [cell(wideUp, 'REC_WEIGHT'), cell(wideUp, 'REP_TARGET')], [12.5, 11]);
 
   // 15 lb x 15 = 225 volume; 20 lb -> 11.25 reps
   check('volume match 15x15 at 20 lb -> 11 reps', matchReps(15, 15, 20, 13), 11);
   check('bump: 5% rounds to zero -> min 2.5', [bumpedWeight(15), bumpedWeight(20), bumpedWeight(40)], [17.5, 22.5, 42.5]);
   check('bump: 5% of 100 -> 5, 60 -> 2.5 step', [bumpedWeight(100), bumpedWeight(60), bumpedWeight(150)], [105, 62.5, 157.5]);
-  check('increase resets reps: 15 lb -> 17.5 lb at Rep Min 8', [cell(up, 'REC_WEIGHT'), cell(up, 'REP_TARGET')], [17.5, 8]);
+  check('increase: 15 lb -> 17.5 lb, reps at the Rep Min + 1 floor (9) with Rep Min 8', [cell(up, 'REC_WEIGHT'), cell(up, 'REP_TARGET')], [17.5, 9]);
   check('increase: matched reps capped at ceiling', matchReps(100, 15, 105, 13), 13);
 
   // Overriding the weight recalculates reps

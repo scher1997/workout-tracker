@@ -41,7 +41,8 @@ The user trains with this tracker for real and wants control over behaviour chan
 
 ## Settled decisions
 Chosen by the user; don't re-propose the rejected option unless they reopen it.
-- Weight: minimum bump stays 2.5 lb. Rep Max reset to Rep Min drops intensity too much in use; a better guess is an open TODO.
+- Weight: minimum bump stays 2.5 lb. At Rep Max the weight goes up and the rep target comes from the e1RM at next week's
+  Target RIR, floor Rep Min + 1, cap Rep Max (2026-12-06; `repTargetAfterBump`, Rollover.gs). Not a reset to Rep Min.
 - Effort drives reps: the Target vs Actual RIR gap rule (2026-12-02). Pump/tendon/connection are secondary; tendon "bad"
   still overrides for safety.
 - Week 1 weight is typed in Actual Weight; Program has no weight column.

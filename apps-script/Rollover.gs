@@ -51,6 +51,20 @@ function rirRepChange(logRow, gap) {
   return -gap >= PROGRESSION.rirEasyGap ? Math.max(bump, PROGRESSION.rirEasyBump) : bump;
 }
 
+/**
+ * Rep Target for the week after the weight goes up at Rep Max: the reps that should leave nextRir (next week's Target RIR) in
+ * the tank at newWeight. Epley e1RM from last week's weight, reps and Actual RIR (as reducedWeight, Shortfall.gs), solved for
+ * the reps to failure at newWeight, minus nextRir. At least Rep Min + 1 (the weight just went up, so never a reset to Rep Min),
+ * at most Rep Max. nextRir null/undefined (a caller that only wants the weight) -> Rep Min.
+ */
+function repTargetAfterBump(logRow, newWeight, range, nextRir) {
+  if (nextRir === null || nextRir === undefined) return range.min;
+  var rir = parseNumber(logRow[SESSION_COLS.ACTUAL_RIR]);
+  var e1rm = estimatedOneRepMax(parseNumber(logRow[SESSION_COLS.ACTUAL_WEIGHT]), performedReps(logRow) + (rir === null || rir < 0 ? 0 : rir));
+  var repsToFailure = (e1rm / newWeight - 1) * SHORTFALL.e1rmDivisor;
+  return Math.min(Math.max(Math.round(repsToFailure - nextRir), range.min + 1), range.max);
+}
+
 /** Flags text for a week that was harder than planned, '' otherwise. */
 function rirFlag(gap, change, atMax) {
   if (gap < PROGRESSION.rirHoldGap) return '';
@@ -62,14 +76,15 @@ function rirFlag(gap, change, atMax) {
  * Next week's weight and rep target from one Log row. Double progression: reps first, weight second, with effort
  * (the RIR gap, rirGap) deciding before the other ratings.
  * Below Rep Max the weight is held and the rep target moves by rirRepChange (at most Rep Max, at least Rep Min). Once the
- * performed reps reach Rep Max AND the RIR was on target or easier, the weight goes up one step and the rep target resets
- * to Rep Min. Reaching Rep Max at a harder effort than planned holds the weight instead.
+ * performed reps reach Rep Max AND the RIR was on target or easier, the weight goes up one step and the rep target is
+ * what keeps next week at nextRir (repTargetAfterBump). Reaching Rep Max at a harder effort than planned holds the weight instead.
  * carryOnly: the row is from an earlier week (exercise skipped since) -> repeat it, no progression.
+ * nextRir: next week's Target RIR; leave it out when only the weight matters (planCarryWeights).
  * Feedback (Feedback.gs): bad tendon -> 'maintain' (weight and reps held, caller drops a set) overrides everything.
  * Returns {action: 'increase'|'hold'|'carry'|'maintain', weight, repTarget, label, rirGap, repChange}
  * or null if the row has no usable weight/reps.
  */
-function nextTarget(logRow, range, carryOnly) {
+function nextTarget(logRow, range, carryOnly, nextRir) {
   var weight = parseNumber(logRow[SESSION_COLS.ACTUAL_WEIGHT]);
   var reps = performedReps(logRow);
   if (weight === null || weight <= 0 || reps === null) return null;
@@ -84,7 +99,7 @@ function nextTarget(logRow, range, carryOnly) {
   var gap = rirGap(logRow);
   if (reps >= range.max && gap < PROGRESSION.rirHoldGap) {
     var up = bumpedWeight(weight);
-    return { action: 'increase', weight: up, repTarget: range.min, label: name + ' ' + weight + '→' + up, rirGap: gap, repChange: 0 };
+    return { action: 'increase', weight: up, repTarget: repTargetAfterBump(logRow, up, range, nextRir), label: name + ' ' + weight + '→' + up, rirGap: gap, repChange: 0 };
   }
   var change = rirRepChange(logRow, gap);
   return { action: 'hold', weight: weight, repTarget: Math.min(Math.max(reps + change, range.min), ceiling), label: name,
@@ -138,7 +153,7 @@ function planNextWeek(programRows, logRows, lookup, settings) {
     if (overrides[key]) return; // duplicate Program rows share one result
     var found = latest[key];
     var range = rowRepRange(r, settings);
-    var res = found ? nextTarget(found.row, range, found.week < workingWeek) : null;
+    var res = found ? nextTarget(found.row, range, found.week < workingWeek, nextRir) : null;
     if (!res) { summary.fresh.push(exercise); return; }
     logged++;
     var ov = { weight: res.weight, repTarget: res.repTarget };

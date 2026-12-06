@@ -1,4 +1,4 @@
-# Session handoff (written 2026-11-08, updated 2026-12-02)
+# Session handoff (written 2026-11-08, updated 2026-12-06)
 
 Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edit). This file is the state and the gotchas.
 
@@ -21,6 +21,16 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - The Sheets connector was used read-only. Write to a user's Sheet only on an explicit request, and read it back.
 - After a push: Workout > Set up workbook; for new Start Here text, clear cell A1 on that tab first. Sheet tests 1 of 2 and
   2 of 2 only on the original (they overwrite and restore Program, Log, Settings, ...).
+
+## Built on 2026-12-06 (Rep Max rep target from the e1RM; committed, NOT yet clasp-pushed)
+- At Rep Max the weight bump is unchanged; the rep target is now `repTargetAfterBump` (Rollover.gs): Epley e1RM from the last
+  weight, reps and Actual RIR, reps to failure at the new weight minus next week's Target RIR, rounded, floor Rep Min + 1, cap
+  Rep Max. `nextTarget` takes next week's Target RIR as a 4th argument (`planNextWeek` passes `nextRir`; `planCarryWeights` only
+  wants the weight and omits it, which gives Rep Min). 100 x 12 at RIR 1 -> 105 x 10; light lifts land on the floor.
+- Tests: pure 459, mock 232 (8 new checks in EffortTests.gs; four old "reset to Rep Min" expectations in Tests.gs,
+  FeedbackTests.gs and SheetBaseTests.gs now expect the new value). **In-Sheet counts pending**: the user pushes both workbooks,
+  runs Set up workbook, then sheet tests 1 of 2 and 2 of 2 on the original (previous: 132 + 83; SheetBaseTests' count is unchanged).
+- Docs: both READMEs, CLAUDE.md settled decisions, aspirations (new "New program built from logged / archived e1RM").
 
 ## Built on 2026-12-02 (usage fixes, RIR-gap rule, root README; all pushed)
 - Program has no weight column any more: Day, Exercise, Sets, Rep Min, Rep Max. Set up workbook converts an old tab once
@@ -76,9 +86,8 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 Start a session from `projects/04-workout-tracker` (the project memory loads from there), e.g. "pick up the Rep Max guess".
 
 **Next session**
-1. **Better guess when a lift reaches Rep Max.** Today: +2.5 lb (or 5%) and back to Rep Min, and the effort drops too much.
-   Idea: estimate e1RM from the top set (Epley, as `reducedWeight` in Shortfall.gs) and pick the weight for a mid-range rep
-   target at next week's RIR. Compare options on the real Log before choosing. `docs/aspirations.md`.
+1. **Rep Max guess: built 2026-12-06, waiting on the push and in-Sheet counts** (see "Built on 2026-12-06"). Then watch the
+   first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
 
 **Feedback from real use (user collects, then review)**
 2. **Hiding Rec Weight.** After a few weeks: show the recommended weight again? Should a lighter-than-recommended weight

@@ -58,14 +58,17 @@ Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "
   |---|---|---|---|
   | 2 or more | much harder than planned | reps done - 1 (never under Rep Min) | held |
   | 1 | a bit harder | reps done (no push; next week's lower ladder RIR already asks for more) | held |
-  | 0 or -1 | on target / a bit easier | reps done + 1 (+2 after a "none" pump) | +5%, reps to Rep Min |
-  | -2 or less | much easier | reps done + 2 | +5%, reps to Rep Min |
+  | 0 or -1 | on target / a bit easier | reps done + 1 (+2 after a "none" pump) | +5%, reps from the e1RM (below) |
+  | -2 or less | much easier | reps done + 2 | +5%, reps from the e1RM (below) |
 
   A harder-than-planned row gets a Flags note on next week's row (`RIR: 2 under target last week, one rep fewer`) and
   Complete Week's Status lists it. Rep Targets stay inside the row's Rep Min..Rep Max.
 - **Double progression** (`nextTarget`, Rollover.gs), per exercise, with that row's own Rep Range:
   average reps at or above **Rep Max** at an on-target effort -> weight +5% (rounded to 2.5 lb, at least +2.5) and the rep
-  target resets to **Rep Min**; below it -> weight held and the rep target moves as in the table above.
+  target comes from the e1RM (`repTargetAfterBump`, Rollover.gs): e1RM = weight x (1 + (reps + Actual RIR) / 30), solved
+  for the reps to failure at the new weight, minus next week's Target RIR, rounded, kept between **Rep Min + 1** and
+  **Rep Max** (100 x 12 at RIR 1 -> 105 x 10 at next RIR 1; a light lift where +2.5 lb is a big jump lands on the floor);
+  below Rep Max -> weight held and the rep target moves as in the table above.
   An exercise skipped this week repeats its latest logged weight and reps; one never logged has a blank weight (type it in Actual Weight).
 - **Target RIR** comes from the Settings ladder by *working* week (a new workbook gets 3,3,2,2,1,1,0 for its 7 weeks; weeks past the end repeat the last).
 - **Rec Weight override** (Rec Weight is hidden; unhide it to use this). Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last

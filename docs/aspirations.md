@@ -22,13 +22,23 @@ potential programs (save the current Program under a name, switch between them, 
 workbook rather than as tabs here. Not designed yet: decide how a program is stored (rows plus Settings like rep ladder and
 mesocycle length?), how it is loaded into this workbook, and whether a Superset column is worth adding then.
 
-## Rep Max reached: a better next weight / reps guess (TODO, raised 2026-12-02)
-Today (`nextTarget`, Rollover.gs): when the average reps reach Rep Max the weight goes up 5% (at least 2.5 lb, rounded to
-2.5) and the rep target resets to Rep Min. That is what was asked for originally, but in use the intensity drops sharply
-(e.g. 12 reps -> 8 reps at +2.5 lb is far easier). Find a better guess. Idea to evaluate: estimate e1RM from the top week
-(Epley, `e1rm = w x (1 + (reps + Actual RIR) / 30)`, as `reducedWeight` in Shortfall.gs does), then pick the new weight for
-a mid-range rep target (or Rep Min + 2) at next week's target RIR, rounded to 2.5 and never below weight + minBump.
-Compare both rules on a few real Log rows before choosing. Interacts with the RIR-driven rule below.
+## New program built from logged / archived e1RM (raised 2026-12-06)
+When a new program is built (a new mesocycle with different exercises, or one loaded from the library below), use the e1RM
+already in the Log and Archive to suggest starting weights, instead of typing week 1 by hand. Per exercise: take its latest
+working Log/Archive row, e1RM = weight x (1 + (reps + Actual RIR) / 30) (the same Epley as `estimatedOneRepMax`,
+Shortfall.gs), then the week 1 weight for the new rep range at week 1's Target RIR, rounded to 2.5 (the reverse of
+`repTargetAfterBump`, Rollover.gs). An exercise never logged stays blank. Decide first: the best of the last few weeks or the
+latest week, what a new rep range or a swapped exercise does, and whether it only prefills Actual Weight (like the carried
+weights of Start New Mesocycle, `planCarryWeights`) or also shows the e1RM. No Est. 1RM column in Archive is needed (that
+stays a settled decision): compute it from the rows. The e1RM is only as honest as Actual RIR, which defaults to the Target.
+
+## Rep Max reached: next weight / reps guess (DONE 2026-12-06)
+Built as option A: the weight bump is unchanged (+5%, at least 2.5 lb) and the rep target comes from the e1RM at next week's
+Target RIR, floor Rep Min + 1, cap Rep Max (`repTargetAfterBump`, Rollover.gs; tests in EffortTests.gs; README
+"Progression and feedback rules"). Example: 100 lb x 12 at RIR 1 -> 105 lb x 10 (was 105 x 8, about RIR 3). On a light lift
+(15 lb -> 17.5 lb is +17%) the e1RM says fewer reps, so the Rep Min + 1 floor decides. Not compared on real Log rows beforehand
+(the Log is in the Sheet, no export here): watch the first real Rep Max weeks, and tune the floor or the rounding if it feels
+off. Interacts with the RIR-driven rule below.
 
 ## Actual RIR as the main driver of rep changes (discussion, raised 2026-12-02)
 User wants Actual RIR vs Target RIR to decide whether reps go up or down; pump / tendon / connection become secondary.
