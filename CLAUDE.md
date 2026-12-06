@@ -75,8 +75,6 @@ Chosen by the user; don't re-propose the rejected option unless they reopen it.
 ## File editing discipline
 - Read a file once before a sequence of edits. Plan all changes mentally, 
   then run them. Do not re-read the same file between edits in the same task.
-- If a single file will receive more than 3 rounds of edits in a session, 
-  split it into focused modules before continuing.
 
 ## Clarifying questions
 - Use the AskUserQuestion tool only for true binary choices. If the answer
