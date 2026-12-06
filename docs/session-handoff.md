@@ -3,8 +3,10 @@
 Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edit). This file is the state and the gotchas.
 
 ## Where things stand
-- Everything up to `69078aa` is committed and pushed (origin/main), and clasp-pushed to both workbooks (Set up workbook run).
-- Tests: pure 451, mock 232; in-Sheet on the **original** workbook: part 1 = 132/132, part 2 = 83/83 (2026-12-02).
+- Everything up to `baa6d07` is committed locally (git not pushed to origin/main; `69078aa` was the last git push) and clasp-pushed
+  to both workbooks on 2026-12-06. Set up workbook was run on the original (the sheet tests followed it); the Shaw copy's
+  Set up workbook run is not confirmed.
+- Tests: pure 478, mock 234; in-Sheet on the **original** workbook: part 1 = 133/133, part 2 = 84/84 (2026-12-06).
 
 ## The two workbooks
 | | Original "Workout Tracker" | "Workout Tracker - Shaw Test" (the copy the user logs in) |
@@ -22,14 +24,15 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - After a push: Workout > Set up workbook; for new Start Here text, clear cell A1 on that tab first. Sheet tests 1 of 2 and
   2 of 2 only on the original (they overwrite and restore Program, Log, Settings, ...).
 
-## Built on 2026-12-06 (Rep Max rep target from the e1RM; committed, NOT yet clasp-pushed)
+## Built on 2026-12-06 (Rep Max rep target from the e1RM, Rec Weight visible, substitute weight; clasp-pushed, in-Sheet 133 + 84 confirmed)
 - At Rep Max the weight bump is unchanged; the rep target is now `repTargetAfterBump` (Rollover.gs): Epley e1RM from the last
   weight, reps and Actual RIR, reps to failure at the new weight minus next week's Target RIR, rounded, floor Rep Min + 1, cap
   Rep Max. `nextTarget` takes next week's Target RIR as a 4th argument (`planNextWeek` passes `nextRir`; `planCarryWeights` only
   wants the weight and omits it, which gives Rep Min). 100 x 12 at RIR 1 -> 105 x 10; light lifts land on the floor.
 - Tests: pure 459, mock 232 (8 new checks in EffortTests.gs; four old "reset to Rep Min" expectations in Tests.gs,
-  FeedbackTests.gs and SheetBaseTests.gs now expect the new value). **In-Sheet counts pending**: the user pushes both workbooks,
-  runs Set up workbook, then sheet tests 1 of 2 and 2 of 2 on the original (previous: 132 + 83; SheetBaseTests' count is unchanged).
+  FeedbackTests.gs and SheetBaseTests.gs now expect the new value). In-Sheet, all three changes of the day together
+  (Rep Max, Rec Weight, substitute weight): 133/133 + 84/84 on the original (previous 132 + 83; +1 each from the Complete Week
+  substitute check and the Rec Weight header-note check).
 - Docs: both READMEs, CLAUDE.md settled decisions, aspirations (new "New program built from logged / archived e1RM").
 - Rec Weight is visible again (Config.gs `SESSION_HIDDEN_COLS` no longer lists it; `setupSessionLayout` calls `showColumns` on it
   once for workbooks where it was hidden; mock got `showColumns`). The Rec Weight edit hook works again. Same push covers it.
@@ -41,7 +44,7 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
   Rec Weight header note (`REC_WEIGHT_NOTE`, set by `setupSessionLayout`) and a Start Here paragraph (clear Start Here A1, then
   Set up workbook, to get the new text in an existing workbook). **Behaviour change to check in real use:** Short weeks now
   reads the translated row (275 x 11 for 315 x 10 is short, weight lowered to 280). The Rec Weight edit hook still volume-matches.
-- Tests after the substitute work: pure 478, mock 234 (part split unchanged in spirit; in-Sheet counts pending). New:
+- Tests after the substitute work: pure 478, mock 234, in-Sheet 133 + 84 (confirmed). New:
   SubstituteTests.gs (+19), a Complete Week check in SheetBaseTests.gs, the header-note check in SessionLayoutTests.gs, mock
   `setNote`/`getNote`. Two fixtures changed: ArchiveTests week 1 types Actual Weight with no Rec Weight (as in real week 1); the
   Shortfall "275 keeps the volume" expectation.
@@ -100,7 +103,7 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 Start a session from `projects/04-workout-tracker` (the project memory loads from there), e.g. "pick up the Rep Max guess".
 
 **Next session**
-1. **Rep Max guess: built 2026-12-06, waiting on the push and in-Sheet counts** (see "Built on 2026-12-06"). Then watch the
+1. **Rep Max guess: built and verified 2026-12-06** (see "Built on 2026-12-06"). Watch the
    first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
 
 **Feedback from real use (user collects, then review)**
