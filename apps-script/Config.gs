@@ -82,6 +82,11 @@ var SESSION_BLANK_COLOR = '#ffffff';
 var SESSION_FROZEN_COLS = SESSION_COLS.EXERCISE;
 var SESSION_FROZEN_WIDTHS = [[SESSION_COLS.EXERCISE, 150]];
 var SESSION_HIDDEN_COLS = [SESSION_COLS.WEEK, SESSION_COLS.DAY, SESSION_COLS.REP_RANGE, SESSION_COLS.REP_TARGET];
+// Note on the Rec Weight header (setupSessionLayout): what to do when the recommended weight is not available.
+var REC_WEIGHT_NOTE = 'The weight the plan recommends. Cannot get it in this gym? Type the weight you used in Actual Weight: '
+  + 'Complete Week counts it as the equivalent of this weight (from your reps and Actual RIR; next week\'s Flags say how) '
+  + 'and the plan stays on this track. Moved to a new gym for good? Type a new weight here instead: '
+  + 'the Rep Target is recalculated to match last week\'s volume and the plan continues from it.';
 // An exercise is done once all of these are filled in (Pump, Tendon, Connection).
 var SESSION_RATING_COLS = [SESSION_COLS.PUMP, SESSION_COLS.TENDON, SESSION_COLS.CONNECTION];
 var ACTUAL_DEFAULT_COLOR = '#9aa0a6';
@@ -193,11 +198,12 @@ var FEEDBACK = {
     technique: 'Technique check: no muscle connection last week',
     swap: 'Swap suggested: no muscle connection 2 weeks in a row',
     recovery: 'Under-recovered: still sore 2 weeks in a row, consider trimming a set',
-    effortPrefix: 'RIR:'   // + ' N under target last week, reps held' / ', one rep fewer' (rirFlag, Rollover.gs)
+    effortPrefix: 'RIR:',  // + ' N under target last week, reps held' / ', one rep fewer' (rirFlag, Rollover.gs)
+    substitutePrefix: 'Substitute:'   // + ' 90 used for 100, counted as 100 x 8 at RIR 2' (substituteEquivalent, Substitute.gs)
   }
 };
 
-// Short weeks (Shortfall.gs): an exercise is "short" when the volume done (weight x reps entered) is under pct % of the volume
+// Short weeks (Shortfall.gs): an exercise (a substituted weight first counted at its Rec Weight, Substitute.gs) is "short" when the volume done (weight x reps entered) is under pct % of the volume
 // programmed (Rec Weight x Rep Target x Sets). A notice is always given. With the "adjust" response, a short exercise whose average
 // reps were also under its Rep Min gets a lower weight next week: the Epley one-rep-max estimate (e1rm = w x (1 + reps / 30)) of what
 // was done, solved for the weight at which Rep Min reps lands on next week's target RIR. The Program tab is never edited.

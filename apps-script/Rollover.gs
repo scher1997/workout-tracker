@@ -109,7 +109,7 @@ function nextTarget(logRow, range, carryOnly, nextRir) {
 /** Empty plan summary: exercise names per bucket, plus the deload advice once planNextWeek has counted stalls. */
 function newSummary() {
   return { increase: [], hold: [], carry: [], fresh: [], maintain: [], technique: [], swap: [], stalled: [], deload: [], short: [],
-    effort: [], deloadAdvice: null };
+    effort: [], substitute: [], deloadAdvice: null };
 }
 
 /** Latest Log entry per day|exercise up to maxWeek: {overrideKey: {week, row}}. Later rows win ties. */
@@ -137,7 +137,10 @@ function latestEntries(logRows, maxWeek) {
  */
 function planNextWeek(programRows, logRows, lookup, settings) {
   if (settings.deload) return planDeloadWeek(programRows, logRows, lookup, settings);
+  var rawLogRows = logRows;
+  logRows = translateSubstitutes(rawLogRows);   // a lift done at another weight counts as its Rec Weight equivalent (Substitute.gs)
   var working = withoutDeload(logRows);
+  var rawLatest = latestEntries(withoutDeload(rawLogRows), settings.week);   // as lifted: the Flags note describes it
   var workingWeek = lastWorkingWeek(logRows, settings.week);
   var lastDeload = lastDeloadWeek(logRows, settings.week);
   var latest = latestEntries(working, settings.week);
@@ -158,6 +161,11 @@ function planNextWeek(programRows, logRows, lookup, settings) {
     logged++;
     var ov = { weight: res.weight, repTarget: res.repTarget };
     var flags = [];
+    var substituted = res.action === 'carry' ? '' : substituteFlag(rawLatest[key].row);
+    if (substituted) {   // done at another weight than the Rec Weight: say how it was counted
+      flags.push(substituted);
+      summary.substitute.push(exercise);
+    }
     if (res.action === 'maintain') {
       ov.sets = maintenanceSets(toPosInt(r[2], DEFAULTS.sets));
       flags.push(FEEDBACK.flags.maintain);
@@ -337,6 +345,7 @@ function completeWeek(opts) {
   if (s.increase.length) notes.push('Weight up: ' + s.increase.join(', ') + '.');
   if (s.hold.length) notes.push(s.hold.length + ' same weight' + (s.effort.length ? '' : ', more reps') + '.');
   if (s.effort.length) notes.push('Harder than planned (Actual RIR under target), reps held or one fewer: ' + s.effort.join(', ') + '.');
+  if (s.substitute.length) notes.push('Done at another weight than recommended, counted as the equivalent at the Rec Weight (see Flags): ' + s.substitute.join(', ') + '.');
   if (s.maintain.length) notes.push('Tendon maintenance (weight held, one set fewer): ' + s.maintain.join(', ') + '.');
   if (s.short.length) {
     var anyLowered = s.short.some(function (l) { return l.indexOf('→') > -1; });

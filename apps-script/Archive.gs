@@ -109,6 +109,7 @@ function archiveRows(logRows, label, overallOffset) {
  * Returns {overrides: {overrideKey: {weight}} for buildSession, updated: [exercise names], bumped: [exercise names raised]}.
  */
 function planCarryWeights(progRows, logRows, settings) {
+  logRows = translateSubstitutes(logRows);   // carry the Rec Weight track, not a one-off substitute (Substitute.gs)
   var working = withoutDeload(logRows);
   var latest = latestEntries(working, Infinity);
   var lastWeek = 0;

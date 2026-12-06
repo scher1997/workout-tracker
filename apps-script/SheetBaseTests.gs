@@ -136,4 +136,13 @@ function buildFlowSheetTests(ss, check, h) {
   settingsSheet.getRange(SETTINGS_ROWS.DELOAD_AT_END, 2).setValue(false);
   enter(2, { S1: 10, S2: 10, S3: 10 });
   check('last mesocycle week refused (deload toggle off)', [completeWeek({ interactive: false }).ok, weekCell.getValue()], [false, 2]);
+
+  // A lift done at another weight than its Rec Weight is counted as the equivalent at the Rec Weight (Substitute.gs)
+  settingsSheet.getRange(SETTINGS_ROWS.MESO_WEEKS, 2).setValue(6);
+  enter(3, { S1: 14, S2: 14, S3: 14, ACTUAL_WEIGHT: 90, ACTUAL_RIR: 2 });   // 90 lb for the 100 recommended
+  var subbed = completeWeek({ interactive: false });
+  var week3 = rowsOf(session, SESSION_HEADERS.length);
+  check('substitute: 90 x 14 for 100 stays on the 100 track (counted as 100 x 9 at RIR 2), 10 reps next, flagged',
+    [subbed.ok, week3[1][SESSION_COLS.REC_WEIGHT - 1], week3[1][SESSION_COLS.REP_TARGET - 1], week3[1][SESSION_COLS.FLAGS - 1]],
+    [true, 100, 10, 'Substitute: 90 used for 100, counted as 100 x 9 at RIR 2']);
 }

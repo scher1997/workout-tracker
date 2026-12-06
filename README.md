@@ -56,6 +56,9 @@ Then the secondary signals apply:
 - **Soreness "still sore"** makes that session's Target RIR one step easier.
 - **No muscle connection** flags a technique check, and suggests a swap if it happens twice in a row.
 - **A week far under the program** can lower the weight, using an e1RM estimate.
+- **A different weight than recommended** (a new gym, other equipment): type what you used in Actual Weight. It is counted as
+  the effort-equivalent at the recommended weight (e1RM with your Actual RIR), so the plan stays on its own track, and next
+  week's Flags say how it was counted.
 
 The full rules, with the numbers behind them, are in [`apps-script/README.md`](apps-script/README.md#progression-and-feedback-rules).
 

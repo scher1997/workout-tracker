@@ -90,8 +90,12 @@ function runShortfallTests() {
   check('plan: short on sets only (reps not under Rep Min) is notice only, weight held',
     [cell(inRange, 'REC_WEIGHT'), cell(inRange, 'FLAGS').indexOf('Short:') === 0, cell(inRange, 'FLAGS').indexOf('lowered')], [315, true, -1]);
   var fine = plan([logRow({ sets: 3, rec: 315, target: 10, weight: 275, reps: [10, 11, 11] })]);
-  check('plan: 275 that keeps the volume is not short, normal progression from 275',
-    [cell(fine, 'REC_WEIGHT'), cell(fine, 'REP_TARGET'), cell(fine, 'FLAGS'), fine.summary.short], [275, 12, '', []]);
+  // 275 x 11 for 315 x 10 has the same volume but is much less effort-equivalent (Substitute.gs: about 315 x 6), so since
+  // 2026-12-06 it is short; the weight comes back as the 280 that gives Rep Min reps at next week's RIR.
+  check('plan: 275 that keeps the volume is counted as 315 x 6 (effort, not volume): short, weight 280 at Rep Min',
+    [cell(fine, 'REC_WEIGHT'), cell(fine, 'REP_TARGET'), cell(fine, 'FLAGS'), fine.summary.short],
+    [280, 8, 'Substitute: 275 used for 315, counted as 315 x 6 at RIR 0 | Short: last week 5.67 reps at 315, programmed 10 at 315; weight lowered to 280',
+      ['Zork Squat 5.67 of 10 reps at 315 → 280']]);
   var tendon = plan([logRow({ sets: 3, rec: 315, target: 8, weight: 315, reps: [3, 3, 3], rir: 1, fb: { TENDON: 'bad' } })]);
   check('plan: a tendon-maintenance week is not judged (weight held on purpose)', [cell(tendon, 'REC_WEIGHT'), tendon.summary.short], [315, []]);
   var old = logRow({ sets: 3, rec: 315, target: 8, weight: 315, reps: [3, 3, 3], rir: 1 });

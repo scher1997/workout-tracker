@@ -111,6 +111,7 @@ function sessionLayoutSheetTests(ss, check, h) {
        SESSION_HIDDEN_COLS.map(function (c) { return session.isColumnHiddenByUser(c); }),
        [SESSION_COLS.EXERCISE, SESSION_COLS.REC_WEIGHT, SESSION_COLS.S1, SESSION_COLS.ACTUAL_RIR].map(function (c) { return session.isColumnHiddenByUser(c); })],
       [3, 150, [true, true, true, true], [false, false, false, false]]);
+    check('sessions: the Rec Weight header carries the new-gym note', session.getRange(1, SESSION_COLS.REC_WEIGHT).getNote(), REC_WEIGHT_NOTE);
     var rules = session.getConditionalFormatRules();
     check('sessions: gray-while-default rules on the sets, Actual RIR and Actual Weight',
       [rules.map(function (r) { return r.getRanges()[0].getColumn(); }), rules.map(function (r) { return r.getBooleanCondition().getCriteriaValues()[0]; })],

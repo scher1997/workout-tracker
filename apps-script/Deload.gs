@@ -108,6 +108,7 @@ function deloadSets(programSets) {
  * Never-logged exercises get a blank weight (typed in Actual Weight). Deload weeks already in the Log are ignored.
  */
 function planDeloadWeek(programRows, logRows, lookup, settings) {
+  logRows = translateSubstitutes(logRows);   // the deload weight is the Rec Weight equivalent of a substituted lift (Substitute.gs)
   var latest = latestEntries(withoutDeload(logRows), settings.week);
   var overrides = {};
   var summary = newSummary();

@@ -33,8 +33,18 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
 - Docs: both READMEs, CLAUDE.md settled decisions, aspirations (new "New program built from logged / archived e1RM").
 - Rec Weight is visible again (Config.gs `SESSION_HIDDEN_COLS` no longer lists it; `setupSessionLayout` calls `showColumns` on it
   once for workbooks where it was hidden; mock got `showColumns`). The Rec Weight edit hook works again. Same push covers it.
-- **Pending decision:** substitute weight / new gym (aspirations "Substitute weight"). Options E (effort) vs V (volume), track vs
-  rebase. Nothing built.
+- **Substitute weight (new gym), built:** `Substitute.gs` (pure) counts a Log row whose Actual Weight differs from its Rec Weight
+  as its effort-equivalent at the Rec Weight (per-set Epley e1RM with Actual RIR); next week stays on the Rec Weight track. Applied
+  at the top of `planNextWeek`, `planDeloadWeek` and `planCarryWeights`, so progression, Short weeks, stall detection, the deload
+  weight and the new-meso carry all read it. Flags: `Substitute: 90 used for 100, counted as 100 x 8 at RIR 2`; Status lists the
+  exercises; "too far apart" (under 1 rep at the Rec Weight) is read as logged and says so. Log and Archive are untouched.
+  Rec Weight header note (`REC_WEIGHT_NOTE`, set by `setupSessionLayout`) and a Start Here paragraph (clear Start Here A1, then
+  Set up workbook, to get the new text in an existing workbook). **Behaviour change to check in real use:** Short weeks now
+  reads the translated row (275 x 11 for 315 x 10 is short, weight lowered to 280). The Rec Weight edit hook still volume-matches.
+- Tests after the substitute work: pure 478, mock 234 (part split unchanged in spirit; in-Sheet counts pending). New:
+  SubstituteTests.gs (+19), a Complete Week check in SheetBaseTests.gs, the header-note check in SessionLayoutTests.gs, mock
+  `setNote`/`getNote`. Two fixtures changed: ArchiveTests week 1 types Actual Weight with no Rec Weight (as in real week 1); the
+  Shortfall "275 keeps the volume" expectation.
 
 ## Built on 2026-12-02 (usage fixes, RIR-gap rule, root README; all pushed)
 - Program has no weight column any more: Day, Exercise, Sets, Rep Min, Rep Max. Set up workbook converts an old tab once
@@ -94,8 +104,8 @@ Start a session from `projects/04-workout-tracker` (the project memory loads fro
    first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
 
 **Feedback from real use (user collects, then review)**
-2. **Substitute weight (new gym).** Rec Weight is visible again (2026-12-06). Decide how a logged result at another weight is
-   translated back to the Rec Weight x Rep Target: `docs/aspirations.md` "Substitute weight".
+2. **Substitute weight (new gym): built 2026-12-06.** Watch how it feels on a real different-weight week, and the new Short weeks
+   result (`docs/aspirations.md` "Substitute weight").
 3. **How the RIR-gap rule feels.** 1 under -> reps held, 2+ under -> one fewer; thresholds are single numbers in
    `PROGRESSION` (Config.gs).
 4. **Short weeks.** First real use was the Shaw copy's week-2 Complete Week: ask how it behaved.

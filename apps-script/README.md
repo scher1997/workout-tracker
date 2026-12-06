@@ -71,8 +71,21 @@ Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "
   below Rep Max -> weight held and the rep target moves as in the table above.
   An exercise skipped this week repeats its latest logged weight and reps; one never logged has a blank weight (type it in Actual Weight).
 - **Target RIR** comes from the Settings ladder by *working* week (a new workbook gets 3,3,2,2,1,1,0 for its 7 weeks; weeks past the end repeat the last).
-- **Rec Weight override** Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last
-  week's logged volume (capped at Rep Max), and moves prefilled sets and an untouched Actual Weight with it.
+- **Rec Weight override.** Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last
+  week's logged volume (capped at Rep Max), and moves prefilled sets and an untouched Actual Weight with it. This is the way to
+  rebase for good, for example after moving to a new gym (it is the one rule that still matches volume, not effort).
+- **Substitute weight** (`Substitute.gs`; tests in SubstituteTests.gs). When the recommended weight is not available, the lifter
+  types the weight used in Actual Weight and the plan stays on its own track. At Complete Week a Log row whose Actual Weight differs
+  from its Rec Weight (Rec Weight filled in, so not week 1) is counted as its **effort-equivalent at the Rec Weight**: the
+  Epley e1RM of each set (`weight x (1 + (reps + Actual RIR) / 30)`), solved for the reps it gives at the Rec Weight, minus that
+  RIR, rounded. 90 lb x 12 at RIR 2 for a recommended 100 counts as 100 x 8 (weaker on this equipment); 105 x 8 counts as
+  100 x 10 (exactly the plan). Every rule below (hold / weight up, the RIR gap, Short weeks, stall detection, the deload
+  weight, the weights carried into a new mesocycle) then reads that equivalent row, so next week's Rec Weight stays on the
+  original track and the user substitutes again as needed. The Log and the Archive keep what was really lifted (volume
+  analysis uses those). Next week's Flags column says how it was counted (`Substitute: 90 used for 100, counted as 100 x 8 at RIR 2`)
+  and Complete Week's Status lists the exercise. When the weights are too far apart for a set to have an equivalent (under 1 rep at the
+  Rec Weight) the row is read as logged, so the plan rebases to the weight used, and the flag says so. A note on the Rec Weight
+  header in Sessions and a paragraph in Start Here explain the options to the user.
 - **The other ratings come second.** **Pump**: great / mid -> +1 rep, none -> +2, only when the RIR was on target or easier.
   **Tendon** "bad" overrides everything (safety) -> maintenance next week: weight held,
   Program sets minus 1, no rep push, no increase (ends after one neutral / good week). **Connection** "not at all" ->
@@ -84,8 +97,9 @@ Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "
 - **Short weeks** (`Shortfall.gs`; `SHORTFALL` in Config.gs; Settings > SHORT WEEKS). At Complete Week each exercise that is on the
   normal "hold" path is compared with its own Log row: volume done (Actual Weight x the reps entered) against volume programmed
   (Rec Weight x Rep Target x Sets). Under **Short: % of program** (default 75) it is *short*: next week's Sessions row gets a
-  `Short: last week 3 reps at 315, programmed 8 at 315` flag and Complete Week's Status line lists it. Because it is volume,
-  275 lb for 11 reps in place of 315 for 10 is not short. Not judged: tendon-maintenance weeks, exercises carried from an
+  `Short: last week 3 reps at 315, programmed 8 at 315` flag and Complete Week's Status line lists it. A lift done at another
+  weight is first counted as its effort-equivalent at the Rec Weight (Substitute weight, above), so 275 lb for 11 reps in place
+  of 315 for 10 counts as about 315 x 6 and is short (before 2026-12-06 it compared raw volume and was not). Not judged: tendon-maintenance weeks, exercises carried from an
   earlier week, deload weeks, rows with no weight, no reps or no Rep Target. A blank Rec Weight (week 1)
   judges the reps at the weight used.
   **Short: response** = *Adjust next week* (default) or *Notice only*. Adjust only acts when the average reps were also **under
@@ -274,6 +288,7 @@ with no backup: use it on a copy of the workbook only.
 | `Rollover.gs` | Progression rules, `planNextWeek()` (pure), `completeWeek()`, Rec Weight edit hook |
 | `Feedback.gs` | Pump, tendon, connection and soreness rules |
 | `Shortfall.gs` | A lift far under the program: volume check, notice flag, lowered weight (Epley), short-week settings |
+| `Substitute.gs` | A lift done at another weight than its Rec Weight, counted as its effort-equivalent at the Rec Weight (pure) |
 | `Deload.gs` | Stall detection, deload plan, working-week numbering, `makeDeloadWeek()` |
 | `Archive.gs` | Archive transform, carried week 1 weights, `startNewMesocycle()` |
 | `MuscleSummary.gs` | Summary pivot, roles from the Exercise Map, `refreshSummarySafe()` |

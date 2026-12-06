@@ -106,6 +106,7 @@ function setupSessionLayout(ss) {
   SESSION_FROZEN_WIDTHS.forEach(function (w) { sh.setColumnWidth(w[0], w[1]); });
   SESSION_HIDDEN_COLS.forEach(function (c) { sh.hideColumns(c); });
   sh.showColumns(SESSION_COLS.REC_WEIGHT);   // workbooks set up between 2026-12-02 and 12-06 have it hidden; show it once more
+  sh.getRange(1, SESSION_COLS.REC_WEIGHT).setNote(REC_WEIGHT_NOTE);
   var rows = sh.getMaxRows() - 1;
   sh.setConditionalFormatRules(defaultLookPairs().map(function (p) {
     return SpreadsheetApp.newConditionalFormatRule()

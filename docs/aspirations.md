@@ -54,7 +54,13 @@ bump; the lower ladder RIR next week already makes it harder); gap >= 2 -> reps 
 short-week weight drop applies). The Rep Max weight jump only when gap <= 0. Pump only adds its extra rep when RIR was on
 target. Tendon "bad" still overrides everything.
 
-## Substitute weight, e.g. a new gym (raised 2026-12-06, DECISION PENDING)
+## Substitute weight, e.g. a new gym (raised 2026-12-06; BUILT 2026-12-06)
+Built as option E (effort-equivalent), next week stays on the Rec Weight track, with a Flags note, a Rec Weight header note and
+a Start Here paragraph, applied in every planner that reads the Log (`Substitute.gs`; README "Substitute weight"). Side effect to
+watch: Short weeks now reads the translated row, so 275 x 11 for 315 x 10 counts as short (it did not when it compared raw
+volume); one line to revert (pass the raw row to `shortfallCheck`, Rollover.gs). Remaining volume-matched spot: the Rec Weight
+edit hook (`recalcRepTarget`), kept as the way to rebase for good; switch it to e1RM if it feels inconsistent. Volume itself goes
+to the dashboard/analysis side. The notes below are the options that were weighed.
 The recommended weight is not available, so the user lifts the closest weight and the reps differ from the Rep Target.
 Today nothing translates it: `nextTarget` (Rollover.gs) takes Actual Weight x reps x Actual RIR as the new baseline, so the
 program's own track (Rec Weight) is dropped and next week is built from the substitute (Rec 100 x 10 at RIR 2, did 90 x 12 at

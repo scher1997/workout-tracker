@@ -26,6 +26,9 @@ function guideLines() {
       + 'In week 1 Actual Weight is blank: type the weight you used. After that it comes prefilled from what you logged. '
       + 'Actual RIR matters most: if a set was closer to failure than the Target RIR (you could not reach the target reps), lower it. '
       + 'Next week then holds your reps (1 under) or takes one off (2+ under) instead of adding one.', 'p'],
+    ['Cannot get the recommended weight (a different machine, a new gym)? Use the closest weight and type it in Actual Weight, with the reps you did and your real Actual RIR. '
+      + 'Complete Week counts that lift as the equivalent of the recommended weight (a heavier weight for fewer reps can be the same effort), keeps your plan on the original weights, '
+      + 'and next week\'s Flags column says how it was counted. Moved to a new gym for good? Type a new Rec Weight on the Sessions tab instead: the Rep Target is recalculated and the plan continues from that weight.', 'p'],
     ['3. After each exercise pick Pump, Tendon and Connection. An exercise counts as done once all three are filled in. Soreness (pick it before training) and Notes are optional.', 'p'],
     ['End of the week', 'h'],
     ['Pick "' + A.WEEK + '": on a phone from the Action dropdown at the top of Settings, on a computer from the Workout menu. It logs every done exercise and builds next week. '
@@ -33,7 +36,7 @@ function guideLines() {
     ['If a lift comes in far under the program (less than "' + L.SHORT_PCT + '" of the planned weight x reps x sets, 75% to start), Status lists it and next week\'s Flags column says '
       + '"' + SHORTFALL.flagPrefix + '". With "' + L.SHORT_RESPONSE + '" on "' + SHORTFALL.responses.adjust + '", a lift whose reps were also under its Rep Min gets a lighter weight next week '
       + '(estimated from what you just lifted, with the reps back at Rep Min). Choose "' + SHORTFALL.responses.notice + '" to change nothing and ease the Program tab yourself. '
-      + 'Using a lighter weight than planned is fine: it only counts as short if the total volume drops.', 'p'],
+      + 'A different weight than planned is first counted as its equivalent at the planned weight (see above), so a lighter weight is fine when it was about the same effort.', 'p'],
     ['On your phone', 'h'],
     ['The Sheets app has no Workout menu. Use the Action dropdown at the top of the Settings tab (' + [A.BUILD, A.WEEK, A.CLEAR, A.DELOAD, A.SUMMARY, A.NEW_MESO].join(', ')
       + '). The Status cell under it says what happened or why it refused. Do the first-time setup on a computer.', 'p'],

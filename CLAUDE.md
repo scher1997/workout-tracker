@@ -43,6 +43,9 @@ The user trains with this tracker for real and wants control over behaviour chan
 Chosen by the user; don't re-propose the rejected option unless they reopen it.
 - Weight: minimum bump stays 2.5 lb. At Rep Max the weight goes up and the rep target comes from the e1RM at next week's
   Target RIR, floor Rep Min + 1, cap Rep Max (2026-12-06; `repTargetAfterBump`, Rollover.gs). Not a reset to Rep Min.
+- Substitute weight (2026-12-06): a lift at another weight than its Rec Weight is counted as the e1RM-with-RIR equivalent at the
+  Rec Weight (`Substitute.gs`), not by volume; next week stays on the Rec Weight track and Flags say how it was counted. Volume
+  is for the dashboard/analysis side. Rec Weight edit (rebase) is the one rule still volume-matched.
 - Effort drives reps: the Target vs Actual RIR gap rule (2026-12-02). Pump/tendon/connection are secondary; tendon "bad"
   still overrides for safety.
 - Week 1 weight is typed in Actual Weight; Program has no weight column.

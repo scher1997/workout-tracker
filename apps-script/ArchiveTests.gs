@@ -160,7 +160,7 @@ function archiveSheetTests(ss, check, h) {
   nameCell.setValue('Test Meso 1');
   toggle.setValue(true);
   start(1, 2);
-  h.enter(2, { S1: 10, S2: 10, S3: 10, ACTUAL_WEIGHT: 22.5, ACTUAL_RIR: 2 });
+  h.enter(2, { S1: 10, S2: 10, S3: 10, ACTUAL_WEIGHT: 22.5, ACTUAL_RIR: 2, REC_WEIGHT: '' });   // a real week 1 has no Rec Weight: 22.5 is not a substitute
   h.enter(3, { S1: 10, S2: 9, S3: 8 });
   check('archive: week 1 -> 2 rolls', [h.completeWeek({ interactive: false }).ok, weekCell.getValue()], [true, 2]);
   var early = startNewMesocycle({ interactive: false });

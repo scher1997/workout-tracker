@@ -135,6 +135,8 @@ class Range {
   }
   getBackground() { return this.sheet.peek(this.row, this.col).bg || '#ffffff'; }   // Sheets reports the default fill as white
   clearDataValidations() { this.each(cell => { cell.dv = null; }); return this; }
+  setNote(text) { this.each(cell => { cell.note = text || ''; }); return this; }
+  getNote() { return this.sheet.peek(this.row, this.col).note || ''; }
   setNumberFormat(f) { this.each(cell => { cell.fmt = f; }); return this; }
   // Observed on the real Sheet (sheet tests, 2026-11-06): clearFormat() clears the fill AND deletes any conditional-format rule
   // that overlaps the range, and it did not take a number format set with setNumberFormat back to plain. Code must not use it
