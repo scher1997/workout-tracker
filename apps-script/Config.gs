@@ -77,10 +77,11 @@ var SESSION_BLANK_COLOR = '#ffffff';
 // cells keep room on a phone), and the gray of an Actual RIR / Actual Weight that still equals its recommendation.
 // Sheets can only freeze from the left, so Week and Day are hidden (still in the data) and Exercise is the one column in view.
 // Rep Range and Rep Target are hidden too: the prefilled sets show the target, and the gray look compares against it.
-// Rec Weight is hidden as well: Actual Weight shows the recommendation (prefilled, gray), blank in week 1 where you type it.
+// Rec Weight stays visible (hidden 2026-12-02, shown again 2026-12-06): the recommendation stays on the row once Actual Weight
+// is typed over, and it is blank in week 1, where you type Actual Weight.
 var SESSION_FROZEN_COLS = SESSION_COLS.EXERCISE;
 var SESSION_FROZEN_WIDTHS = [[SESSION_COLS.EXERCISE, 150]];
-var SESSION_HIDDEN_COLS = [SESSION_COLS.WEEK, SESSION_COLS.DAY, SESSION_COLS.REC_WEIGHT, SESSION_COLS.REP_RANGE, SESSION_COLS.REP_TARGET];
+var SESSION_HIDDEN_COLS = [SESSION_COLS.WEEK, SESSION_COLS.DAY, SESSION_COLS.REP_RANGE, SESSION_COLS.REP_TARGET];
 // An exercise is done once all of these are filled in (Pump, Tendon, Connection).
 var SESSION_RATING_COLS = [SESSION_COLS.PUMP, SESSION_COLS.TENDON, SESSION_COLS.CONNECTION];
 var ACTUAL_DEFAULT_COLOR = '#9aa0a6';

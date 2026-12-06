@@ -54,7 +54,26 @@ bump; the lower ladder RIR next week already makes it harder); gap >= 2 -> reps 
 short-week weight drop applies). The Rep Max weight jump only when gap <= 0. Pump only adds its extra rep when RIR was on
 target. Tendon "bad" still overrides everything.
 
-## Revisit: hiding Rec Weight on Sessions (raised 2026-12-02, after some real use)
+## Substitute weight, e.g. a new gym (raised 2026-12-06, DECISION PENDING)
+The recommended weight is not available, so the user lifts the closest weight and the reps differ from the Rep Target.
+Today nothing translates it: `nextTarget` (Rollover.gs) takes Actual Weight x reps x Actual RIR as the new baseline, so the
+program's own track (Rec Weight) is dropped and next week is built from the substitute (Rec 100 x 10 at RIR 2, did 90 x 12 at
+RIR 2 -> next week 95 x 10). Short weeks (`shortfallCheck`, Shortfall.gs) already compares volume done with volume programmed,
+but only to flag it or lower the weight. Wanted: judge the logged result as the equivalent of the Rec Weight x Rep Target it
+replaced, then apply the usual rules to that equivalent row, so progression stays on the original track.
+Options for the translation (only when Rec Weight is filled and Actual Weight differs):
+- **E, effort-equivalent (recommended):** e1RM from Actual Weight, reps and Actual RIR (Epley), reps to failure at Rec Weight,
+  minus Actual RIR. 90 x 12 at RIR 2 -> about 8 at 100 (plan was 10: weaker on this equipment). 105 x 8 at RIR 2 -> 10 at 100
+  (exactly the plan). Right in both directions, but Epley is rougher far from about 10 reps.
+- **V, volume-equivalent:** weight x reps / Rec Weight (`matchReps`, as the Rec Weight edit hook does). 90 x 12 -> 11 at 100
+  (looks better than plan); 105 x 8 -> 8 at 100 (looks worse). Simple, but heavier-for-fewer reps is read as less work.
+Open choices: E or V; whether next week stays on the original track (user substitutes again each time; rebase by editing Rec
+Weight, which volume-matches the Rep Target) or rebases to the substitute as today; a Flags note ("90 for 100: counted as
+100 x 8 at RIR 2"); the new-mesocycle carry (`planCarryWeights`) and the stall check (Deload.gs) should use the same translation.
+
+## Rec Weight on Sessions (was: revisit hiding, raised 2026-12-02; UNHIDDEN 2026-12-06)
+Unhidden 2026-12-06 after real use: dropped from `SESSION_HIDDEN_COLS` (Config.gs), and Set up workbook shows it once in a
+workbook where it was hidden. The first question below is answered; the volume-match question became the pending entry above.
 Rec Weight was hidden on 2026-12-02 (Actual Weight shows the recommendation, prefilled and gray). Revisit once the user has
 trained with it for a while and gathered feedback. The concern: as a lifter you may want to see what you are supposed to
 lift so the Rep Target makes sense, and only change Actual Weight when the machine or the plates did not allow it. Once

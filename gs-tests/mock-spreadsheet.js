@@ -213,6 +213,7 @@ class Sheet {
   setFrozenColumns(n) { this.frozenCols = n; return this; }
   getFrozenColumns() { return this.frozenCols || 0; }
   hideColumns(col, n) { for (let i = 0; i < (n || 1); i++) (this.hidden = this.hidden || new Set()).add(col + i); return this; }
+  showColumns(col, n) { for (let i = 0; i < (n || 1); i++) if (this.hidden) this.hidden.delete(col + i); return this; }
   isColumnHiddenByUser(col) { return !!this.hidden && this.hidden.has(col); }
   setColumnWidth(col, w) { (this.widths = this.widths || {})[col] = w; return this; }
   getColumnWidth(col) { return (this.widths || {})[col] || 100; }

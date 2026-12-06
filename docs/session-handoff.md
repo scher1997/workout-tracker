@@ -31,6 +31,10 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
   FeedbackTests.gs and SheetBaseTests.gs now expect the new value). **In-Sheet counts pending**: the user pushes both workbooks,
   runs Set up workbook, then sheet tests 1 of 2 and 2 of 2 on the original (previous: 132 + 83; SheetBaseTests' count is unchanged).
 - Docs: both READMEs, CLAUDE.md settled decisions, aspirations (new "New program built from logged / archived e1RM").
+- Rec Weight is visible again (Config.gs `SESSION_HIDDEN_COLS` no longer lists it; `setupSessionLayout` calls `showColumns` on it
+  once for workbooks where it was hidden; mock got `showColumns`). The Rec Weight edit hook works again. Same push covers it.
+- **Pending decision:** substitute weight / new gym (aspirations "Substitute weight"). Options E (effort) vs V (volume), track vs
+  rebase. Nothing built.
 
 ## Built on 2026-12-02 (usage fixes, RIR-gap rule, root README; all pushed)
 - Program has no weight column any more: Day, Exercise, Sets, Rep Min, Rep Max. Set up workbook converts an old tab once
@@ -90,8 +94,8 @@ Start a session from `projects/04-workout-tracker` (the project memory loads fro
    first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
 
 **Feedback from real use (user collects, then review)**
-2. **Hiding Rec Weight.** After a few weeks: show the recommended weight again? Should a lighter-than-recommended weight
-   volume-match the Rep Target? `docs/aspirations.md` "Revisit: hiding Rec Weight".
+2. **Substitute weight (new gym).** Rec Weight is visible again (2026-12-06). Decide how a logged result at another weight is
+   translated back to the Rec Weight x Rep Target: `docs/aspirations.md` "Substitute weight".
 3. **How the RIR-gap rule feels.** 1 under -> reps held, 2+ under -> one fewer; thresholds are single numbers in
    `PROGRESSION` (Config.gs).
 4. **Short weeks.** First real use was the Shaw copy's week-2 Complete Week: ask how it behaved.

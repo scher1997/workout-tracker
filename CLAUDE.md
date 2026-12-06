@@ -46,7 +46,8 @@ Chosen by the user; don't re-propose the rejected option unless they reopen it.
 - Effort drives reps: the Target vs Actual RIR gap rule (2026-12-02). Pump/tendon/connection are secondary; tendon "bad"
   still overrides for safety.
 - Week 1 weight is typed in Actual Weight; Program has no weight column.
-- Sessions Rec Weight is hidden, not deleted (avoids a Log migration). Revisit after real use.
+- Sessions Rec Weight is visible again (hidden 2026-12-02, unhidden 2026-12-06 after real use; Set up workbook shows it once).
+  Week/Day/Rep Range/Rep Target stay hidden.
 - New mesocycle carries each lift's next weight into week 1 (not a blank week 1); a manual week-1 rebuild drops them.
 - Untouched Actual RIR logs as the Target RIR. Week/Day/Rep Range/Rep Target stay hidden columns; only Exercise is frozen.
 - Mesocycle length counts working weeks; a mid-meso deload uses no ladder step and no week (option B, Pass 11).

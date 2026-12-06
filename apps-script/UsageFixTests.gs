@@ -41,7 +41,7 @@ function runUsageFixTests() {
   check('weight overrides: one per row with a weight, blank skipped', ow, { 'mon|zork curl': { weight: 40 } });
   check('week 1 build: Rec Weight only where an override gives one',
     planSessionRows(prog, lookup, base, ow).rows.map(function (r) { return r[SESSION_COLS.REC_WEIGHT - 1]; }), [40, '']);
-  check('sessions: Rec Weight is a hidden column', SESSION_HIDDEN_COLS.indexOf(SESSION_COLS.REC_WEIGHT) > -1, true);
+  check('sessions: Rec Weight is a visible column (shown again 2026-12-06)', SESSION_HIDDEN_COLS.indexOf(SESSION_COLS.REC_WEIGHT), -1);
   check('muscle summary: A1 says Week', SUMMARY.headerLabel, 'Week');
   return results;
 }

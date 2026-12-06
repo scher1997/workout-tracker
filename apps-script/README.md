@@ -39,7 +39,7 @@ nothing runs. Phone paths never show dialogs; where the menu would ask, they ref
 | **Settings** | Actions (Current week, Status, Action dropdown), Program setup (Mesocycle name and length, Target RIR by week, default rep min/max; changing **Mesocycle length** rewrites **Target RIR by week** to one value per week that never rises, e.g. 5 weeks -> 3,2,2,1,0, from `rirLadderFor`; typing your own ladder is kept, but Status warns when it does not fit the length or goes up), Preferences (Deload after last week, count secondary / tertiary muscles and their credit per set), Cardio (how fast cardio builds, see "Cardio" below), Short weeks (what counts as far under the program and what to do about it). Rows live in `SETTINGS_ROWS`; code only uses the names. |
 | **Program** | You edit this: Day, Exercise, Sets, Rep Min, Rep Max (blank rep cells use the Settings defaults). There is no weight column: in week 1 you type the weight in Sessions > Actual Weight; after that it comes from the Log. Set up workbook converts an old Program tab (Start Weight in D) once: D is dropped, Rep Min / Rep Max move left, the cardio block stays in H:N. The Exercise column is sized to the longest exercise in the default program (`PROGRAM_EXERCISE_COL`; Set up workbook only widens it). The source of truth for what a week contains. Optional cardio block to the right in columns H:N (see "Cardio"). |
 | **Exercise Map** | Exercise to **Muscle Group** (primary), optional **Secondary** and **Tertiary** muscles (comma lists). No exercise or muscle names live in code: add a row, or a new muscle group, and everything follows. A new workbook starts with the built-in library (below). |
-| **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rec Weight, Rep Range and Rep Target are hidden (Actual Weight shows the recommendation, prefilled and gray; blank in week 1) (still in the data; unhide from the column header, Set up workbook hides them again). Script-managed columns are warning-protected. Cardio sessions sit in their day (see "Cardio"). |
+| **Sessions** | The current week. Exercise is the one frozen column; Week, Day, Rep Range and Rep Target are hidden (still in the data; unhide from the column header, Set up workbook hides them again). Rec Weight stays visible: Actual Weight is prefilled with it (gray), so you can still see the recommendation after typing a different weight; both are blank in week 1, where you type Actual Weight. Set up workbook also shows Rec Weight once in a workbook where it was hidden. Script-managed columns are warning-protected. Cardio sessions sit in their day (see "Cardio"). |
 | **Log** | One row per logged exercise: Date, Week, Day, Exercise, Primary / Secondary / Tertiary muscle, then the Sessions columns. Secondary / tertiary are copied from the map when logged. |
 | **Archive** | Long-term, chart-ready view across mesocycles (below). |
 | **Muscle Summary** | Sets per muscle group per week (below); A1 says "Week" (row 1 holds the week numbers). Script-written. |
@@ -71,7 +71,7 @@ Numbers are in `PROGRESSION`, `FEEDBACK`, `DELOAD` and `DEFAULTS` (Config.gs). "
   below Rep Max -> weight held and the rep target moves as in the table above.
   An exercise skipped this week repeats its latest logged weight and reps; one never logged has a blank weight (type it in Actual Weight).
 - **Target RIR** comes from the Settings ladder by *working* week (a new workbook gets 3,3,2,2,1,1,0 for its 7 weeks; weeks past the end repeat the last).
-- **Rec Weight override** (Rec Weight is hidden; unhide it to use this). Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last
+- **Rec Weight override** Typing a different Rec Weight in Sessions recalculates Rep Target so weight x reps matches last
   week's logged volume (capped at Rep Max), and moves prefilled sets and an untouched Actual Weight with it.
 - **The other ratings come second.** **Pump**: great / mid -> +1 rep, none -> +2, only when the RIR was on target or easier.
   **Tendon** "bad" overrides everything (safety) -> maintenance next week: weight held,
@@ -198,7 +198,7 @@ rules. Code: `Cardio.gs` (pure above its "Sheet side" marker), tests: `CardioTes
   the Description carries the structure. Use the same Day names as the lifting rows (a cardio row joins its day; a day with
   only cardio becomes its own block, placed by weekday: Wed between Tue and Thu, Sat and Sun last). The lifting plan is A:E
   (`PROGRAM_HEADERS`); F and G stay blank.
-- **Sessions:** a cardio row has Muscle Group `Cardio`, which is what marks it. Columns are reused: **Rec Weight (hidden) = target
+- **Sessions:** a cardio row has Muscle Group `Cardio`, which is what marks it. Columns are reused: **Rec Weight = target
   minutes, Target RIR = target RPE, Actual Weight = actual minutes, Actual RIR = actual RPE** (prefilled and gray like a
   lift's, shown as `40 min` and `RPE 7` by cell number formats). The hidden Rep Range holds the Description and Notes is
   prefilled with it (a note you write over it counts as input). Sets, S1..S5, Pump and Connection stay blank.

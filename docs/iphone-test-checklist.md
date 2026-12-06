@@ -36,7 +36,7 @@ Legend: Result = PASS / FAIL. Expected is what a pass looks like. Workaround is 
 |---|---|---|---|---|
 | 6 | Enter reps in S1-S3 for two exercises; set ratings from dropdowns | Dropdowns open on tap; numbers accepted; no warning popups on Session |PASS but can we change the data type of the cell so I get a numpad popup on my phone instead of full keyboard? | If dropdowns misbehave, type the exact label text |
 | 7 | Edit **Actual Weight** on one exercise | Value kept | Pass| none expected |
-| 8 | (Rec Weight is hidden since 2026-12; unhide it to test) Edit **Rec Weight** on one exercise | Rep Target recalculates within seconds | PASS | Type the Rep Target by hand (it is editable) |
+| 8 | Edit **Rec Weight** on one exercise | Rep Target recalculates within seconds | PASS | Type the Rep Target by hand (it is editable) |
 | 9 | Set **Soreness** = still sore on one row | Target RIR eases one step for that muscle group/day; Flags update | PASS | Edit Target RIR by hand |
 | 10 | Tick **Complete Session** | Box unticks; Status "logged N exercises"; Log tab has N new rows | PASS | Wait for sync, re-tick; on desktop use Workout > Complete session |
 | 11 | Tick **Complete Session** again with nothing new | Status says nothing new / already logged (no duplicates) | PASS | none expected |

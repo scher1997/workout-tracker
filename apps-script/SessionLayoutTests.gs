@@ -63,8 +63,8 @@ function runSessionLayoutTests() {
     ['=AND($P2<>"",$P2=$I2)', '=AND($Q2<>"",$Q2=$F2)', '=AND($K2<>"",$K2=$H2)', '=AND($L2<>"",$L2=$H2)',
      '=AND($M2<>"",$M2=$H2)', '=AND($N2<>"",$N2=$H2)', '=AND($O2<>"",$O2=$H2)']);
   check('column letters', [colLetter(1), colLetter(26), colLetter(27), colLetter(52)], ['A', 'Z', 'AA', 'AZ']);
-  check('layout: Exercise is the one frozen column (Week and Day hidden), Rec Weight / Rep Range / Rep Target hidden',
-    [SESSION_FROZEN_COLS, SESSION_HIDDEN_COLS], [3, [1, 2, 6, 7, 8]]);
+  check('layout: Exercise is the one frozen column; Week, Day, Rep Range and Rep Target hidden, Rec Weight visible',
+    [SESSION_FROZEN_COLS, SESSION_HIDDEN_COLS], [3, [1, 2, 7, 8]]);
 
   // A soreness change moves Target RIR; a default Actual RIR follows, a typed one stays
   var base = function (actualRir) {
@@ -103,12 +103,14 @@ function sessionLayoutSheetTests(ss, check, h) {
     setCell(5, 'ACTUAL_WEIGHT', 190);                          // Squat: 190 lb instead of the 185 recommended
     var targetRir = rirForWeek(readSettings(ss).rirLadder, 1);
 
-    // Layout
-    check('sessions: Exercise is the one frozen column, Week / Day / Rec Weight / Rep Range / Rep Target hidden',
+    // Layout (a workbook where Rec Weight is still hidden gets it shown again by setup)
+    session.hideColumns(SESSION_COLS.REC_WEIGHT);
+    setupSessionLayout(ss);
+    check('sessions: Exercise is the one frozen column, Week / Day / Rep Range / Rep Target hidden, Rec Weight visible',
       [session.getFrozenColumns(), session.getColumnWidth(SESSION_COLS.EXERCISE),
        SESSION_HIDDEN_COLS.map(function (c) { return session.isColumnHiddenByUser(c); }),
-       [SESSION_COLS.EXERCISE, SESSION_COLS.S1, SESSION_COLS.ACTUAL_RIR].map(function (c) { return session.isColumnHiddenByUser(c); })],
-      [3, 150, [true, true, true, true, true], [false, false, false]]);
+       [SESSION_COLS.EXERCISE, SESSION_COLS.REC_WEIGHT, SESSION_COLS.S1, SESSION_COLS.ACTUAL_RIR].map(function (c) { return session.isColumnHiddenByUser(c); })],
+      [3, 150, [true, true, true, true], [false, false, false, false]]);
     var rules = session.getConditionalFormatRules();
     check('sessions: gray-while-default rules on the sets, Actual RIR and Actual Weight',
       [rules.map(function (r) { return r.getRanges()[0].getColumn(); }), rules.map(function (r) { return r.getBooleanCondition().getCriteriaValues()[0]; })],
