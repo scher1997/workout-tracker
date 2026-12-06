@@ -3,9 +3,8 @@
 Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edit). This file is the state and the gotchas.
 
 ## Where things stand
-- Everything up to `baa6d07` is committed locally (git not pushed to origin/main; `69078aa` was the last git push) and clasp-pushed
-  to both workbooks on 2026-12-06. Set up workbook was run on the original (the sheet tests followed it); the Shaw copy's
-  Set up workbook run is not confirmed.
+- Everything up to this commit is committed and pushed to origin/main (2026-12-06), and clasp-pushed
+  to both workbooks on 2026-12-06, and Set up workbook was run on both (the user confirmed the Shaw copy).
 - Tests: pure 478, mock 234; in-Sheet on the **original** workbook: part 1 = 133/133, part 2 = 84/84 (2026-12-06).
 
 ## The two workbooks
@@ -99,16 +98,23 @@ Start here in a new session. Read `CLAUDE.md` first (how to run tests, push, edi
   plan file and the Claude memory folder, which is why this handoff lives here.
 - clasp 3.4.1 supports `-P <config file>` to push to a second project from the same code.
 
-## Open work (recap 2026-12-02)
-Start a session from `projects/04-workout-tracker` (the project memory loads from there), e.g. "pick up the Rep Max guess".
+## Open work (recap 2026-12-06)
+Start a session from `projects/04-workout-tracker` (the project memory loads from there), e.g. "pick up the cardio Pass 3 thresholds".
 
-**Next session**
-1. **Rep Max guess: built and verified 2026-12-06** (see "Built on 2026-12-06"). Watch the
-   first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
+**Next on the list (decisions the user has to make first; nothing is blocked on code)**
+- **Cardio Pass 2/3 thresholds** (item 5): confirm Mild = hold cardio only, streak 2 = -1 set, streak 3+ = -2 sets (still Claude's
+  defaults). Pass 2 (progression) does not need them, so it can start first.
+- **Set-trimming rules** (item 6): ask what the user wants for "still sore" two weeks running before changing anything.
+- **Program library** (item 7): needs a design decision (how a program is stored, own workbook, Superset column).
+- Smaller follow-ups from 2026-12-06: Rec Weight edit hook still volume-matches (switch to e1RM if it feels inconsistent with the
+  substitute rule); new-program starting weights from logged / archived e1RM (`docs/aspirations.md`, "New program built from
+  logged / archived e1RM"); optional Complete Week warning when Actual RIR was never touched (the rep target now leans on it).
+  The Shaw copy's Set up workbook was run 2026-12-06 (Rec Weight shown, header note present).
 
-**Feedback from real use (user collects, then review)**
-2. **Substitute weight (new gym): built 2026-12-06.** Watch how it feels on a real different-weight week, and the new Short weeks
-   result (`docs/aspirations.md` "Substitute weight").
+**Watch in real use (verified 2026-12-06: Rep Max guess, Rec Weight visible, substitute weight)**
+1. **Rep Max guess** (see "Built on 2026-12-06"): the first real Rep Max weeks; tune the Rep Min + 1 floor or rounding if it feels off.
+2. **Substitute weight (new gym).** A real different-weight week, and the stricter Short weeks result (275 x 11 for 315 x 10 is
+   short now; one-line revert in `planNextWeek`, `docs/aspirations.md` "Substitute weight").
 3. **How the RIR-gap rule feels.** 1 under -> reps held, 2+ under -> one fewer; thresholds are single numbers in
    `PROGRESSION` (Config.gs).
 4. **Short weeks.** First real use was the Shaw copy's week-2 Complete Week: ask how it behaved.
